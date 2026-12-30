@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>AutoCAD drawn live</title>
+<meta name="claude:search" content="Interactive AutoCAD lecture notes for civil engineering students. Change sliders and drag points to see coordinates, draw and modify commands, object snaps, layers, dimension scale, layouts, blocks, area and hatch, a room workflow, a command finder and a quiz. Study notes and calculators, similar to a CAD tutorial.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>/* Layout: drafting-sheet header with a live command line, chapter strip, one lecture per view: notes then a black CAD drawing panel. */
+:root{--bg:#eef2f6;--panel:#fff;--ink:#141c26;--mute:#55616f;--line:#cfd8e1;--acc:#0a5ea8;--red:#c4271c;--soft:#e4eaf1;--on:#fff;--cad:#0e1318;
+--head:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Source Sans 3',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1015;--panel:#141b23;--ink:#e8eef5;--mute:#9aa8b8;--line:#2b3744;--acc:#62b4ff;--red:#ff7f6b;--soft:#1b2430;--on:#06101a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1015;--panel:#141b23;--ink:#e8eef5;--mute:#9aa8b8;--line:#2b3744;--acc:#62b4ff;--red:#ff7f6b;--soft:#1b2430;--on:#06101a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:26px 14px}
+.hb{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+h1{font:700 clamp(36px,7vw,64px)/1 var(--head);margin:0;text-wrap:balance}
+h1 span{color:var(--acc)}
+header p{margin:8px 0 0;color:var(--mute)}
+.by{font-weight:700;color:var(--ink)}
+.tg{flex:none;width:42px;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:19px}
+.cmd{margin-top:14px;background:var(--cad);color:#d8e2ec;font:600 14.5px/1.5 var(--mono);padding:10px 14px;border-radius:6px;border-left:4px solid var(--acc);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cmd i{display:inline-block;width:8px;height:15px;background:#d8e2ec;vertical-align:-2px;margin-left:3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.ruler{height:18px;margin-top:12px;border:1px solid var(--line);background:repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 10px) 0 100%/100% 7px no-repeat,repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 50px) 0 100%/100% 14px no-repeat,var(--panel)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink);padding:5px 12px;border:1px solid var(--line);background:var(--panel);font:600 17px var(--head);border-radius:4px}
+nav a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding-block:22px}
+section{display:none}section.on{display:block;animation:in .35s both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h2{font:700 38px/1.1 var(--head);margin:0 0 6px}
+h3{font:700 23px var(--head);margin:22px 0 6px;color:var(--acc)}
+p,ul,ol{max-width:70ch;margin:8px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:16px;align-items:start}
+.two>*{min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:16px}
+.two .panel{margin-top:0}
+.panel h3{margin-top:0}
+.f{font:600 14px/1.7 var(--mono);background:var(--cad);color:#cfe0ee;padding:10px 12px;border-radius:6px;overflow-x:auto;white-space:pre;margin:10px 0}
+.tip{border:1px dashed var(--red);border-radius:6px;padding:10px 12px;margin-top:14px;max-width:70ch}
+.tip b{color:var(--red)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+label{font-size:14px;color:var(--mute);display:block}
+label output{font:600 14px var(--mono);color:var(--ink)}
+label.ck{display:flex;gap:8px;align-items:center;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:28px}
+input[type=number],input[type=text],input[type=search],select{width:100%;font:15px var(--mono);padding:6px 8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:5px;min-height:38px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.out div{background:var(--soft);border-radius:5px;padding:6px 10px;font-size:13px;color:var(--mute)}
+.out b{display:block;font:600 17px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+svg.cad{display:block;width:100%;height:auto;background:var(--cad);border-radius:6px;touch-action:none;user-select:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button.b{font:600 16px var(--body);padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:42px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px var(--mono)}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-family:var(--body);font-weight:700}
+td.k{font-weight:700;color:var(--acc);white-space:nowrap}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.q{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.q p{margin:0 0 8px;font-weight:600}
+.q button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;font:16px var(--body);cursor:pointer}
+.q button.ok{border-color:#1d9a5c;background:rgba(29,154,92,.16)}
+.q button.no{border-color:var(--red);background:rgba(196,39,28,.14)}
+.q .ex{margin-top:6px;color:var(--mute);font-size:15px}
+.score{position:sticky;bottom:10px;background:var(--acc);color:var(--on);display:inline-block;padding:7px 16px;border-radius:99px;font-weight:700}
+.dim{color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-block:22px 40px;color:var(--mute);font-size:14.5px}
+footer b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<header><div class="wrap"><div class="hb"><div><h1>AutoCAD, <span>drawn live</span></h1><p>Move the sliders and watch each command work. <span class="by">by Er. Bhola Sankar Soren</span></p></div><button class="tg" id="tg" aria-label="Toggle light and dark theme">◐</button></div>
+<div class="cmd" aria-hidden="true"><span id="typed"></span><i></i></div><div class="ruler" aria-hidden="true"></div></div></header>
+<nav aria-label="Chapters"><div class="wrap"><a href="#start">Start</a><a href="#draw">Draw</a><a href="#modify">Modify</a><a href="#snap">Snap</a><a href="#layers">Layers</a><a href="#dims">Dimensions</a><a href="#layouts">Layouts</a><a href="#blocks">Blocks</a><a href="#area">Area and hatch</a><a href="#flow">Workflow</a><a href="#cmds">Commands</a><a href="#quiz">Quiz</a></div></nav>
+<main><div class="wrap"><section id="start"><h2>1 · Start: screen and coordinates</h2><p>AutoCAD is a computer-aided drafting program from Autodesk. Civil and architectural drawings are made as exact geometry in <b>model space</b>, drawn <b>full size</b> (1 unit = 1 mm, or 1 m, as you decide), and only scaled when they are placed on a sheet in a <b>layout</b>.</p>
+<p>The workspace has the <b>ribbon</b> (tabs of tools), the <b>drawing area</b> with the UCS icon, the <b>command line</b> where you type and read prompts, the <b>status bar</b> (grid, snap, ortho, polar, object snap) and the <b>Model / Layout</b> tabs. A drawing is saved as <b>.dwg</b>, exchanged as <b>.dxf</b>, and templates are <b>.dwt</b>.</p>
+<h3>Three ways to type a point</h3>
+<ul><li><b>Absolute:</b> <code>x,y</code> from the origin (0,0).</li><li><b>Relative:</b> <code>@dx,dy</code> from the last point.</li><li><b>Polar:</b> <code>@distance&lt;angle</code> from the last point. Angles run counter-clockwise from the +X axis.</li></ul><div class="panel"><h3>Same point, three ways to type it</h3><div class="ctl"><label>First point X = <output id="o_cx1"></output><input type="range" id="cx1" min="10" max="60" step="1" value="20"></label><label>First point Y = <output id="o_cy1"></output><input type="range" id="cy1" min="5" max="40" step="1" value="10"></label><label>Move across (dx) = <output id="o_cdx"></output><input type="range" id="cdx" min="-10" max="40" step="1" value="40"></label><label>Move up (dy) = <output id="o_cdy"></output><input type="range" id="cdy" min="-5" max="20" step="1" value="25"></label></div><svg class="cad" id="svCoord" viewBox="0 0 520 300" role="img" aria-label="Grid showing first point, second point and the typed equivalents"></svg><div class="out" id="oCoord"></div><div class="f" id="cCoord"></div></div><div class="tip"><b>Habit.</b> Turn dynamic input (F12) on and use <b>direct distance entry</b>: point the cursor in a direction, type a length and press Enter. With ORTHO (F8) this is the fastest way to draw walls.</div></section>
+<section id="draw"><h2>2 · Draw commands</h2><p>Every drawing is built from a few primitives. <b>LINE</b> (L) makes separate segments. <b>PLINE</b> (PL) makes one connected object that can be offset, filleted and measured as a whole, so walls and boundaries are usually polylines. <b>CIRCLE</b> (C), <b>ARC</b> (A), <b>RECTANG</b> (REC), <b>POLYGON</b> (POL) and <b>ELLIPSE</b> (EL) complete the set.</p>
+<p>Choose a shape and change its numbers. The panel shows what you would type, and the area and length AutoCAD would report.</p><div class="panel"><h3>Shape explorer</h3><div class="ctl"><label>Shape<select id="dsh"><option value="circle" selected>Circle</option><option value="rect">Rectangle</option><option value="poly">Polygon</option><option value="ell">Ellipse</option><option value="arc">Arc by span and rise</option></select></label><div id="dg_circle" class="ctl"><label>Radius = <output id="o_dcr"></output><input type="range" id="dcr" min="5" max="30" step="1" value="20"></label></div><div id="dg_rect" class="ctl" hidden><label>Width = <output id="o_drw"></output><input type="range" id="drw" min="10" max="100" step="1" value="70"></label><label>Height = <output id="o_drh"></output><input type="range" id="drh" min="10" max="50" step="1" value="40"></label><label>Fillet radius = <output id="o_drf"></output><input type="range" id="drf" min="0" max="25" step="1" value="0"></label></div><div id="dg_poly" class="ctl" hidden><label>Sides = <output id="o_dpn"></output><input type="range" id="dpn" min="3" max="12" step="1" value="6"></label><label>Radius = <output id="o_dpr"></output><input type="range" id="dpr" min="8" max="25" step="1" value="20"></label><label>Radius type<select id="dpm"><option value="I" selected>Inscribed in circle</option><option value="C">Circumscribed about circle</option></select></label></div><div id="dg_ell" class="ctl" hidden><label>Semi-major a = <output id="o_dea"></output><input type="range" id="dea" min="10" max="60" step="1" value="50"></label><label>Semi-minor b = <output id="o_deb"></output><input type="range" id="deb" min="5" max="30" step="1" value="25"></label></div><div id="dg_arc" class="ctl" hidden><label>Span (chord) = <output id="o_das"></output><input type="range" id="das" min="20" max="100" step="1" value="80"></label><label>Rise = <output id="o_dah"></output><input type="range" id="dah" min="5" max="40" step="1" value="20"></label></div></div><svg class="cad" id="svDraw" viewBox="0 0 520 270" role="img" aria-label="Selected shape drawn to scale"></svg><div class="out" id="oDraw"></div><div class="f" id="cDraw"></div></div><div class="tip"><b>Remember.</b> RECTANG with a fillet and POLYGON are both polylines. Use EXPLODE (X) only when you really need separate lines, because it removes the connected-object behaviour.</div></section>
+<section id="modify"><h2>3 · Modify commands</h2><p>Drawing is about a third of the work. Editing is the rest. <b>MOVE</b> (M), <b>COPY</b> (CO), <b>ROTATE</b> (RO), <b>SCALE</b> (SC), <b>MIRROR</b> (MI), <b>OFFSET</b> (O) and the arrays do most of it. Select the objects, give a <b>base point</b>, then give the change.</p>
+<p>Dashed grey is the original. Cyan is the result.</p><div class="panel"><h3>Edit an L-shaped piece</h3><div class="ctl"><label>Command<select id="mop"><option value="move" selected>MOVE</option><option value="copy">COPY (several)</option><option value="rotate">ROTATE</option><option value="scale">SCALE</option><option value="mirror">MIRROR</option><option value="offset">OFFSET a rectangle</option><option value="arrayr">ARRAYRECT</option><option value="arrayp">ARRAYPOLAR</option></select></label><div id="mg_move" class="ctl"><label>Across = <output id="o_mdx"></output><input type="range" id="mdx" min="-60" max="60" step="1" value="40"></label><label>Up = <output id="o_mdy"></output><input type="range" id="mdy" min="-40" max="40" step="1" value="20"></label></div><div id="mg_copy" class="ctl" hidden><label>Copies = <output id="o_cpn"></output><input type="range" id="cpn" min="1" max="5" step="1" value="3"></label></div><div id="mg_rotate" class="ctl" hidden><label>Angle = <output id="o_mra"></output>°<input type="range" id="mra" min="-180" max="180" step="5" value="45"></label></div><div id="mg_scale" class="ctl" hidden><label>Scale factor = <output id="o_msc"></output><input type="range" id="msc" min="0.25" max="3" step="0.05" value="1.5"></label></div><div id="mg_mirror" class="ctl" hidden><label>Mirror line angle = <output id="o_mma"></output>°<input type="range" id="mma" min="0" max="180" step="5" value="60"></label><label class="ck"><input type="checkbox" id="mmk" checked> Keep original (answer N to “Erase source?”)</label></div><div id="mg_offset" class="ctl" hidden><label>Offset distance = <output id="o_mod"></output><input type="range" id="mod" min="1" max="25" step="1" value="6"></label><label>Side<select id="mos"><option value="in" selected>Inside</option><option value="out">Outside</option></select></label></div><div id="mg_arrayr" class="ctl" hidden><label>Rows = <output id="o_mrr"></output><input type="range" id="mrr" min="1" max="5" step="1" value="2"></label><label>Columns = <output id="o_mrc"></output><input type="range" id="mrc" min="1" max="6" step="1" value="3"></label><label>Row spacing = <output id="o_mrs"></output><input type="range" id="mrs" min="10" max="50" step="1" value="40"></label><label>Column spacing = <output id="o_mcs"></output><input type="range" id="mcs" min="10" max="50" step="1" value="40"></label></div><div id="mg_arrayp" class="ctl" hidden><label>Items = <output id="o_mpn"></output><input type="range" id="mpn" min="2" max="12" step="1" value="6"></label><label>Fill angle = <output id="o_mpa"></output>°<input type="range" id="mpa" min="30" max="360" step="10" value="360"></label><label>Centre distance = <output id="o_mpr"></output><input type="range" id="mpr" min="20" max="60" step="1" value="35"></label><label class="ck"><input type="checkbox" id="mpk" checked> Rotate items</label></div></div><svg class="cad" id="svMod" viewBox="0 0 520 300" role="img" aria-label="Original and result of the chosen edit command"></svg><div class="out" id="oMod"></div><div class="f" id="cMod"></div></div><div class="panel"><h3>Fillet, chamfer and corner</h3><div class="ctl"><label>Angle between lines = <output id="o_fan"></output>°<input type="range" id="fan" min="30" max="150" step="5" value="90"></label><label>Command<select id="fmo"><option value="fil" selected>FILLET (radius)</option><option value="cha">CHAMFER (distances)</option><option value="cor">Corner (radius 0)</option></select></label><label>Fillet radius = <output id="o_fra"></output><input type="range" id="fra" min="1" max="40" step="1" value="15"></label><label>Chamfer distance 1 = <output id="o_fd1"></output><input type="range" id="fd1" min="1" max="40" step="1" value="15"></label><label>Chamfer distance 2 = <output id="o_fd2"></output><input type="range" id="fd2" min="1" max="40" step="1" value="15"></label></div><svg class="cad" id="svCor" viewBox="0 0 520 270" role="img" aria-label="Two lines meeting at a corner with a fillet or chamfer"></svg><div class="out" id="oCor"></div><div class="f" id="cCor"></div></div><div class="panel"><h3>TRIM and EXTEND</h3><div class="ctl"><label>End of line relative to the cutting edge = <output id="o_tre"></output><input type="range" id="tre" min="-80" max="60" step="1" value="-40"></label></div><svg class="cad" id="svTrim" viewBox="0 0 520 200" role="img" aria-label="A line and a cutting edge"></svg><div class="out" id="oTrim"></div><div class="f" id="cTrim"></div></div><div class="tip"><b>Offset trick.</b> OFFSET a closed polyline inward by the wall thickness (for a 230 mm brick wall, 230) and you have a wall plan in two moves.</div></section>
+<section id="snap"><h2>4 · Object snap and polar tracking</h2><p>Typing every point is slow. <b>Object snaps</b> (OSNAP, F3) lock the cursor onto exact geometry: <b>Endpoint</b>, <b>Midpoint</b>, <b>Center</b>, <b>Quadrant</b>, <b>Intersection</b>, <b>Perpendicular</b>, <b>Nearest</b> and more. A small marker and a tooltip show what will be picked, so you never pick by eye.</p>
+<p>Move the mouse (or drag a finger) over the drawing. The red dot is the “last point” used by Perpendicular.</p><div class="panel"><h3>Object snap lab</h3><div class="ctl"><label class="ck"><input type="checkbox" id="sn_end" checked> Endpoint</label><label class="ck"><input type="checkbox" id="sn_mid" checked> Midpoint</label><label class="ck"><input type="checkbox" id="sn_cen" checked> Center</label><label class="ck"><input type="checkbox" id="sn_qua" checked> Quadrant</label><label class="ck"><input type="checkbox" id="sn_int" checked> Intersection</label><label class="ck"><input type="checkbox" id="sn_per" checked> Perpendicular</label><label class="ck"><input type="checkbox" id="sn_nea"> Nearest</label><label class="ck"><input type="checkbox" id="sn_all" checked> Show every snap point</label></div><svg class="cad" id="svSnap" viewBox="0 0 520 300" role="img" aria-label="Drawing with object snap markers"></svg><div class="out" id="oSnap"></div></div><div class="panel"><h3>Polar tracking</h3><div class="ctl"><label>Increment angle<select id="pol_inc"><option value="15">15°</option><option value="30" selected>30°</option><option value="45">45°</option><option value="90">90° (like ORTHO)</option></select></label></div><svg class="cad" id="svPolar" viewBox="0 0 520 260" role="img" aria-label="Polar tracking rays from a reference point"></svg><div class="out" id="oPolar"></div></div><div class="tip"><b>Status bar.</b> F3 object snap, F8 ortho, F10 polar tracking, F11 object snap tracking, F12 dynamic input. Ortho and polar cannot both be on, so turning one on turns the other off.</div></section>
+<section id="layers"><h2>5 · Layers</h2><p>A layer is a named sheet of tracing paper. Each object lives on one layer, and the layer gives it a default <b>colour</b>, <b>linetype</b> and <b>lineweight</b>. Good layer discipline lets you hide the furniture, print only the walls, or send a clean structural background to a consultant.</p>
+<ul><li><b>On / Off:</b> hidden, but still regenerated with the drawing.</li><li><b>Freeze:</b> hidden and skipped when the drawing regenerates, which is faster in big files.</li><li><b>Lock:</b> still visible (faded) but cannot be edited.</li></ul><div class="panel"><h3>Layer manager and plan</h3><div class="btns"><button class="b" id="lyAll">Show all</button><button class="b" id="lyIso">Isolate WALL</button></div><div class="scroll"><table id="lyT"></table></div><svg class="cad" id="svLay" viewBox="0 0 520 330" role="img" aria-label="Floor plan drawn from the layers that are switched on"></svg><div class="out" id="oLay"></div></div><div class="tip"><b>Office habit.</b> Never draw on layer 0 except for block definitions. Set colour, linetype and lineweight by layer and leave objects at “ByLayer”. The names and colours above are an example convention, not a national standard.</div></section>
+<section id="dims"><h2>6 · Dimensions and scale</h2><p>CAD drawings are drawn full size, so <b>text and arrows must be sized for the plot, not for the model</b>. If you want 2.5 mm text on paper at 1:100, the model text must be 2.5 × 100 = 250 units tall.</p>
+<p>Dimension styles use a single multiplier, <b>DIMSCALE</b>, for text height, arrow size and extension-line gaps. For a normal (non-annotative) drawing set it to the plot scale factor. Linetype patterns follow the same idea with <b>LTSCALE</b>.</p><div class="panel"><h3>Why DIMSCALE matters</h3><div class="ctl"><label>Drawing scale 1:<select id="dsc"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option><option value="500">500</option></select></label><label>Plotted text height (mm)<select id="dth"><option value="2">2.0</option><option value="2.5" selected>2.5</option><option value="3.5">3.5</option><option value="5">5.0</option></select></label><label>DIMSCALE setting<select id="dds"><option value="1">1 (default)</option><option value="m" selected>= scale factor</option><option value="d">2 × scale factor</option></select></label></div><svg class="cad" id="svDim" viewBox="0 0 520 300" role="img" aria-label="Room 6000 by 4000 millimetres with dimensions at the chosen scale"></svg><div class="out" id="oDim"></div><div class="f" id="cDim"></div></div><h3>Dimension commands</h3><div class="scroll"><table><tr><th>Alias</th><th>Command</th><th>Use</th></tr>
+<tr><td class="k">DLI</td><td>DIMLINEAR</td><td>Horizontal or vertical distance</td></tr><tr><td class="k">DAL</td><td>DIMALIGNED</td><td>Distance parallel to a sloping line</td></tr>
+<tr><td class="k">DRA</td><td>DIMRADIUS</td><td>Radius of an arc or circle</td></tr><tr><td class="k">DDI</td><td>DIMDIAMETER</td><td>Diameter</td></tr>
+<tr><td class="k">DAN</td><td>DIMANGULAR</td><td>Angle between two lines</td></tr><tr><td class="k">DCO</td><td>DIMCONTINUE</td><td>Chain of dimensions end to end</td></tr>
+<tr><td class="k">DBA</td><td>DIMBASELINE</td><td>Several dimensions from one origin</td></tr><tr><td class="k">MLD</td><td>MLEADER</td><td>Note with an arrow, for callouts</td></tr></table></div></section>
+<section id="layouts"><h2>7 · Layouts, viewports and plotting</h2><p><b>Model space</b> holds the full-size drawing. A <b>layout</b> (paper space) is the sheet: border, title block and one or more <b>viewports</b>, each a window onto the model at a chosen scale. A viewport at 1:100 is the same as <b>ZOOM 1/100XP</b>.</p>
+<p>Pick the sheet and the building size. The panel chooses the largest standard scale that fits, leaving room for dimensions.</p><div class="panel"><h3>Sheet and scale planner</h3><div class="ctl"><label>Sheet<select id="shs"><option value="A4">A4 · 297 × 210</option><option value="A3" selected>A3 · 420 × 297</option><option value="A2">A2 · 594 × 420</option><option value="A1">A1 · 841 × 594</option></select></label><label>Building length = <output id="o_shl"></output> m<input type="range" id="shl" min="5" max="60" step="1" value="18"></label><label>Building width = <output id="o_shw"></output> m<input type="range" id="shw" min="3" max="40" step="1" value="12"></label><label>Room for dimensions (each side) = <output id="o_sha"></output> m<input type="range" id="sha" min="0" max="5" step="0.5" value="2"></label><label>Viewport scale<select id="shc"><option value="auto" selected>Auto (largest that fits)</option><option value="20">1:20</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="500">1:500</option></select></label></div><svg class="cad" id="svSheet" viewBox="0 0 420 300" role="img" aria-label="Sheet with border, title block and viewport showing the building"></svg><div class="out" id="oSheet"></div><div class="f" id="cSheet"></div></div><div class="tip"><b>Plot.</b> Draw the border and title block in the layout at 1:1 (paper millimetres). Plot with a monochrome or colour-dependent plot style table so that line weights, not screen colours, control the print.</div></section>
+<section id="blocks"><h2>8 · Blocks</h2><p>A <b>block</b> is a named group of objects stored once and inserted many times: doors, windows, trees, north arrows, title blocks. Insert it with <b>INSERT</b> (I), choosing a scale and rotation. Redefine the block and <b>every copy updates</b>. Blocks also keep the file small.</p>
+<p>Change the door symbol and watch all three copies follow.</p><div class="panel"><h3>Door block</h3><div class="ctl"><label>Block definition<select id="bk_t"><option value="swing" selected>Single swing</option><option value="slide">Sliding</option><option value="dbl">Double swing</option></select></label><label>Scale = <output id="o_bk_s"></output><input type="range" id="bk_s" min="0.6" max="1.6" step="0.1" value="1"></label><label>Rotation = <output id="o_bk_r"></output>°<input type="range" id="bk_r" min="0" max="360" step="15" value="0"></label><label>Copies inserted = <output id="o_bk_n"></output><input type="range" id="bk_n" min="1" max="3" step="1" value="3"></label><label class="ck"><input type="checkbox" id="bk_f"> Mirror (negative X scale)</label></div><svg class="cad" id="svBlock" viewBox="0 0 520 260" role="img" aria-label="Block definition and three inserted copies on a wall"></svg><div class="out" id="oBlock"></div><div class="f" id="cBlock"></div></div><h3>Block, WBLOCK and XREF</h3><div class="scroll"><table><tr><th>Command</th><th>What it does</th></tr>
+<tr><td class="k">BLOCK (B)</td><td>Makes a block that lives inside this drawing only.</td></tr>
+<tr><td class="k">WBLOCK (W)</td><td>Writes objects or a block out as a separate .dwg file that any drawing can insert.</td></tr>
+<tr><td class="k">XREF (XR)</td><td>Links another drawing by reference. It is not copied in, so changes to the source show up when you reload.</td></tr>
+<tr><td class="k">ATTDEF</td><td>Adds an attribute (a text field such as a door tag) to a block. Attribute data can be extracted to a schedule.</td></tr></table></div></section>
+<section id="area"><h2>9 · Polylines, area and hatch</h2><p>A closed polyline knows its own <b>area</b> and <b>perimeter</b>. Type <code>AREA</code>, then <code>O</code> (Object), and pick it. The same numbers appear in the Properties palette (Ctrl+1). <b>HATCH</b> (H) fills a closed boundary with a pattern, scale and angle. The hatch is associative, so it follows the boundary when you edit it.</p>
+<p>Drag the corner handles. The area is calculated live with the shoelace formula, the same arithmetic AutoCAD uses.</p><div class="panel"><h3>Live area and hatch</h3><div class="ctl"><label>Hatch pattern<select id="hp"><option value="ANSI31" selected>ANSI31 · diagonal lines</option><option value="ANSI37">ANSI37 · cross hatch</option><option value="BRICK">Brick bond</option><option value="CONC">Concrete dots</option><option value="SOLID">Solid</option><option value="NONE">None</option></select></label><label>Pattern scale = <output id="o_hs"></output><input type="range" id="hs" min="0.5" max="4" step="0.1" value="1.5"></label><label>Pattern angle = <output id="o_ha"></output>°<input type="range" id="ha" min="0" max="90" step="5" value="0"></label><label class="ck"><input type="checkbox" id="hsn" checked> Snap corners to 0.5 m</label></div><svg class="cad" id="svArea" viewBox="0 0 520 300" role="img" aria-label="Polygon with draggable corners, area and hatch"></svg><div class="out" id="oArea"></div><div class="f" id="cArea"></div></div><div class="tip"><b>Check.</b> If the boundary crosses itself the shoelace area is not the real area. The panel warns you. In AutoCAD such a boundary will fail to hatch for the same reason.</div></section>
+<section id="flow"><h2>10 · Workflow: a room, step by step</h2><p>A tidy drawing follows the same order every time: <b>set up</b>, <b>layers</b>, <b>geometry</b>, <b>openings</b>, <b>symbols</b>, <b>dimensions</b>, <b>hatch and text</b>, then <b>layout and plot</b>. Step through a 5000 × 4000 mm room with 230 mm walls.</p><div class="panel"><h3>Room plan builder</h3><div class="btns"><button class="b" id="fBack">‹ Back</button><button class="b p" id="fNext">Next ›</button><button class="b" id="fPlay">▶ Play</button></div><div class="ctl"><label>Step = <output id="o_fst"></output><input type="range" id="fst" min="0" max="9" step="1" value="0"></label></div><svg class="cad" id="svFlow" viewBox="0 0 520 300" role="img" aria-label="Room plan built up one step at a time"></svg><div class="out" id="oFlow"></div><div class="f" id="cFlow"></div><p id="fWhy"></p></div></section>
+<section id="cmds"><h2>11 · Commands and shortcuts</h2><p>Typing a command alias is faster than hunting through the ribbon. Type the alias, press <b>Enter</b> or <b>Space</b>, and press Enter again to repeat the last command. Aliases below are the common defaults. They can be changed in the PGP file, so a customised office setup may differ.</p><div class="panel"><h3>Command finder</h3><div class="ctl"><label>Search<input type="search" id="cq" placeholder="type L, offset, area..."></label><label>Group<select id="cg"><option value="" selected>All groups</option><option value="Draw">Draw</option><option value="Modify">Modify</option><option value="Annotate">Annotate</option><option value="Inquiry">Inquiry</option><option value="View">View and settings</option><option value="Data">Layers and blocks</option></select></label></div><p class="dim" id="cn"></p><div class="scroll"><table id="cT"></table></div></div><h3>Function keys and keyboard</h3><div class="scroll"><table><tr><th>Key</th><th>Does</th></tr>
+<tr><td class="k">F1</td><td>Help</td></tr><tr><td class="k">F2</td><td>Text window (command history)</td></tr><tr><td class="k">F3</td><td>Object snap on or off</td></tr><tr><td class="k">F7</td><td>Grid display</td></tr>
+<tr><td class="k">F8</td><td>Ortho</td></tr><tr><td class="k">F9</td><td>Snap mode</td></tr><tr><td class="k">F10</td><td>Polar tracking</td></tr><tr><td class="k">F11</td><td>Object snap tracking</td></tr><tr><td class="k">F12</td><td>Dynamic input</td></tr>
+<tr><td class="k">Esc</td><td>Cancel the current command</td></tr><tr><td class="k">Ctrl+Z / Ctrl+Y</td><td>Undo / redo</td></tr><tr><td class="k">Ctrl+1</td><td>Properties palette</td></tr><tr><td class="k">Enter or Space</td><td>Accept input, or repeat the last command</td></tr></table></div></section>
+<section id="quiz"><h2>12 · Quiz</h2><p>Twelve questions. Tap an answer to see the reason.</p><div id="qz"></div><div class="score" id="qs" role="status"></div></section>
+</div></main>
+<footer><div class="wrap"><p><b>© 2026 Er. Bhola Sankar Soren.</b> All rights reserved.</p><p>AutoCAD is a registered trademark of Autodesk, Inc. These are independent study notes and are not affiliated with or endorsed by Autodesk.</p></div></footer>
+<script>(()=>{'use strict';
+const $=id=>document.getElementById(id),V=id=>+$(id).value,PI=Math.PI,rad=PI/180,deg=180/PI;
+const n2=(x,d=2)=>{x=+x;if(Math.abs(x)<0.5*Math.pow(10,-d))x=0;return String(+x.toFixed(d))};
+const nf=(x,d=0)=>(+x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const CL={r:'#ff5252',y:'#ffd93d',g:'#37f58a',c:'#35e0ff',b:'#6c9bff',m:'#ff5be0',w:'#e8edf2',d:'#7c8794',x:'#1c262f',o:'#ff9d3d'};
+const ln=(x1,y1,x2,y2,c=CL.w,w=1.6,ex='')=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}" ${ex}/>`;
+const tx=(x,y,s,a='middle',c=CL.w,sz=12,ex='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" fill="${c}" font-size="${sz}" font-family="JetBrains Mono,ui-monospace,monospace" ${ex}>${s}</text>`;
+const ci=(x,y,r,c=CL.w,fill='none',w=1.6,ex='')=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(0,r).toFixed(1)}" fill="${fill}" stroke="${c}" stroke-width="${w}" ${ex}/>`;
+const P=pts=>pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const pg=(pts,c=CL.w,fill='none',w=1.6,ex='')=>`<polygon points="${P(pts)}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${ex}/>`;
+const pw=(pts,c=CL.w,w=1.6,ex='')=>`<polyline points="${P(pts)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${ex}/>`;
+const rc=(x,y,w,h,c=CL.w,fill='none',sw=1.6,ex='')=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" fill="${fill}" stroke="${c}" stroke-width="${sw}" ${ex}/>`;
+const DASH='stroke-dasharray="6 4"',DOT='stroke-dasharray="2 4"';
+const out=(id,a)=>{$(id).innerHTML=a.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')};
+const cmd=(id,s)=>{$(id).textContent=s};
+const bind=(ids,fn)=>{ids.forEach(i=>{const e=$(i);e.addEventListener('input',fn);e.addEventListener('change',fn)});fn()};
+const gridLines=(W,H,step,c='#17202a')=>{let s='';for(let x=0;x<=W;x+=step)s+=ln(x,0,x,H,c,1);for(let y=0;y<=H;y+=step)s+=ln(0,y,W,y,c,1);return s};
+const arcPts=(cx,cy,r,a0,a1,n=48)=>{const o=[];for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;o.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}return o};
+const rot=(p,a,c=[0,0])=>{const co=Math.cos(a),si=Math.sin(a),x=p[0]-c[0],y=p[1]-c[1];return[c[0]+x*co-y*si,c[1]+x*si+y*co]};
+const area=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+const init=(name,fn)=>{try{fn()}catch(e){console.error(name,e)}};
+
+/* labels for every slider */
+document.querySelectorAll('input[type=range]').forEach(r=>{const o=$('o_'+r.id),up=()=>{if(o)o.textContent=r.value};r.addEventListener('input',up);up()});
+
+/* ============ 1 coordinates ============ */
+init('coords',()=>{
+ const k=4.4,ox=34,H=300,oy=30,X=x=>ox+x*k,Y=y=>H-oy-y*k;
+ bind(['cx1','cy1','cdx','cdy'],()=>{
+  const x1=V('cx1'),y1=V('cy1'),dx=V('cdx'),dy=V('cdy'),x2=x1+dx,y2=y1+dy,L=Math.hypot(dx,dy);
+  let a=Math.atan2(dy,dx)*deg;if(a<0)a+=360;if(L===0)a=0;
+  let s=gridLines(520,300,44,'#141c24');
+  for(let x=0;x<=100;x+=10){s+=ln(X(x),Y(0),X(x),Y(60),'#1b2630',1)+tx(X(x),Y(0)+16,x,'middle',CL.d,10)}
+  for(let y=0;y<=60;y+=10){s+=ln(X(0),Y(y),X(100),Y(y),'#1b2630',1)+tx(X(0)-6,Y(y)+4,y,'end',CL.d,10)}
+  s+=ln(X(0),Y(0),X(100),Y(0),CL.r,2)+ln(X(0),Y(0),X(0),Y(60),CL.g,2)+tx(X(100)+4,Y(0)+4,'X','start',CL.r,12)+tx(X(0),Y(60)-6,'Y','middle',CL.g,12);
+  s+=ln(X(x1),Y(y1),X(x2),Y(y1),CL.y,1.4,DASH)+ln(X(x2),Y(y1),X(x2),Y(y2),CL.y,1.4,DASH);
+  s+=tx((X(x1)+X(x2))/2,Y(y1)+(dy>=0?15:-8),'dx = '+n2(dx),'middle',CL.y,11)+tx(X(x2)+(dx>=0?8:-8),(Y(y1)+Y(y2))/2,'dy = '+n2(dy),dx>=0?'start':'end',CL.y,11);
+  if(L>0){const r=26,pts=arcPts(X(x1),Y(y1),r,0,-a*rad,30);s+=pw(pts,CL.m,1.5)+tx(X(x1)+r+6,Y(y1)-8-Math.min(a,90)*0.12,n2(a,1)+'°','start',CL.m,11)}
+  s+=ln(X(x1),Y(y1),X(x2),Y(y2),CL.c,2.6)+ci(X(x1),Y(y1),5,CL.g,CL.g)+ci(X(x2),Y(y2),5,CL.r,CL.r);
+  s+=tx(X(x1)-8,Y(y1)+(Y(y1)>250?-10:18),`P1 (${x1},${y1})`,'end',CL.g,12)+tx(X(x2)+8,Y(y2)-8,`P2 (${n2(x2)},${n2(y2)})`,x2>78?'end':'start',CL.r,12);
+  $('svCoord').innerHTML=s;
+  out('oCoord',[['Absolute',`${n2(x2)},${n2(y2)}`],['Relative',`@${n2(dx)},${n2(dy)}`],['Polar',`@${n2(L)}&lt;${n2(a,1)}`],['Length',n2(L)]]);
+  cmd('cCoord',`Command: LINE\nSpecify first point: ${x1},${y1}\nSpecify next point: ${n2(x2)},${n2(y2)}     (absolute)\n                 or: @${n2(dx)},${n2(dy)}   (relative)\n                 or: @${n2(L)}<${n2(a,1)}   (polar)`)})});
+
+/* ============ 2 draw ============ */
+init('draw',()=>{
+ const groups=['circle','rect','poly','ell','arc'];
+ const run=()=>{
+  const sh=$('dsh').value;groups.forEach(g=>$('dg_'+g).hidden=g!==sh);
+  const cx=260,cy=135;let s=gridLines(520,270,20,'#141c24')+ln(cx-8,cy,cx+8,cy,CL.d,1)+ln(cx,cy-8,cx,cy+8,CL.d,1),o=[],c='';
+  if(sh==='circle'){const r=V('dcr'),u=4;s+=ci(cx,cy,r*u,CL.c,'rgba(53,224,255,.08)',2.4)+ln(cx,cy,cx+r*u,cy,CL.y,1.4,DASH)+tx(cx+r*u/2,cy-6,'R '+r,'middle',CL.y,12)+ci(cx,cy,3,CL.r,CL.r);
+   o=[['Diameter',n2(2*r)],['Circumference',n2(2*PI*r)],['Area',n2(PI*r*r)]];c=`Command: CIRCLE\nSpecify center point: (pick or type)\nSpecify radius: ${r}`}
+  else if(sh==='rect'){const w=V('drw'),h=V('drh'),f=Math.min(V('drf'),w/2,h/2),u=4;
+   s+=rc(cx-w*u/2,cy-h*u/2,w*u,h*u,CL.c,'rgba(53,224,255,.08)',2.4,`rx="${f*u}" ry="${f*u}"`)+tx(cx,cy-h*u/2-8,w,'middle',CL.y,12)+tx(cx+w*u/2+8,cy+4,h,'start',CL.y,12);
+   o=[['Area',n2(w*h-(4-PI)*f*f)],['Perimeter',n2(2*(w+h)-8*f+2*PI*f)],['Diagonal',n2(Math.hypot(w,h))],['Fillet used',n2(f)]];
+   c=`Command: RECTANG\nSpecify first corner or [Chamfer/Elevation/Fillet/Thickness/Width]: F\nSpecify fillet radius: ${n2(f)}\nSpecify first corner point: (pick)\nSpecify other corner or [Area/Dimensions/Rotation]: D\nSpecify length: ${w}\nSpecify width: ${h}`}
+  else if(sh==='poly'){const n=V('dpn'),r=V('dpr'),I=$('dpm').value==='I',R=I?r:r/Math.cos(PI/n),u=2.6,pts=[];
+   for(let i=0;i<n;i++){const t=PI/2+2*PI*i/n;pts.push([cx+R*u*Math.cos(t),cy-R*u*Math.sin(t)])}
+   s+=ci(cx,cy,r*u,CL.y,'none',1.3,DASH)+pg(pts,CL.c,'rgba(53,224,255,.08)',2.4)+ci(cx,cy,3,CL.r,CL.r);pts.forEach(p=>s+=ci(p[0],p[1],3,CL.g,CL.g));
+   const sd=2*R*Math.sin(PI/n);o=[['Side length',n2(sd)],['Perimeter',n2(n*sd)],['Area',n2(n/2*R*R*Math.sin(2*PI/n))],['Corner angle',n2((n-2)*180/n,1)+'°']];
+   c=`Command: POLYGON\nEnter number of sides <4>: ${n}\nSpecify center of polygon or [Edge]: (pick)\nEnter an option [Inscribed in circle/Circumscribed about circle] <I>: ${I?'I':'C'}\nSpecify radius of circle: ${r}`}
+  else if(sh==='ell'){const a=V('dea'),b=Math.min(V('deb'),a),u=4;
+   s+=`<ellipse cx="${cx}" cy="${cy}" rx="${a*u}" ry="${b*u}" fill="rgba(53,224,255,.08)" stroke="${CL.c}" stroke-width="2.4"/>`+ln(cx-a*u,cy,cx+a*u,cy,CL.y,1.3,DASH)+ln(cx,cy-b*u,cx,cy+b*u,CL.y,1.3,DASH)+tx(cx+a*u/2,cy-6,'a '+a,'middle',CL.y,12)+tx(cx+6,cy-b*u/2,'b '+n2(b),'start',CL.y,12);
+   const cf=Math.sqrt(a*a-b*b);if(cf>0.5)s+=ci(cx-cf*u,cy,3,CL.g,CL.g)+ci(cx+cf*u,cy,3,CL.g,CL.g);
+   o=[['Area',n2(PI*a*b)],['Perimeter (approx.)',n2(PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))))],['Eccentricity',n2(Math.sqrt(1-b*b/(a*a)),3)],['Focus distance',n2(cf)]];
+   c=`Command: ELLIPSE\nSpecify axis endpoint of ellipse or [Arc/Center]: (pick)\nSpecify other endpoint of axis: (${n2(2*a)} away)\nSpecify distance to other axis or [Rotation]: ${n2(b)}`}
+  else{const L=V('das'),h=V('dah'),cc=L/2,R=(h*h+cc*cc)/(2*h),beta=Math.atan2(cc,R-h),th=2*beta,u=4,y0=215;
+   const pts=[];for(let i=0;i<=60;i++){const t=PI/2+beta-2*beta*i/60;pts.push([cx+R*u*Math.cos(t),y0+(R-h)*u-R*u*Math.sin(t)])}
+   s+=ln(cx-cc*u,y0,cx+cc*u,y0,CL.d,1.3,DASH)+ln(cx,y0,cx,y0-h*u,CL.y,1.3,DASH)+tx(cx+6,y0-h*u/2,'rise '+h,'start',CL.y,12)+tx(cx,y0+18,'span '+L,'middle',CL.y,12)+pw(pts,CL.c,2.6);
+   const ccy=y0+(R-h)*u;if(ccy<262&&ccy>0){s+=ln(cx-cc*u,y0,cx,ccy,CL.d,1,DOT)+ln(cx+cc*u,y0,cx,ccy,CL.d,1,DOT)+ci(cx,ccy,3,CL.r,CL.r)}
+   s+=ci(cx-cc*u,y0,3,CL.g,CL.g)+ci(cx+cc*u,y0,3,CL.g,CL.g);
+   o=[['Radius',n2(R)],['Included angle',n2(th*deg,1)+'°'],['Arc length',n2(R*th)],['Segment area',n2(R*R/2*(th-Math.sin(th)))]];
+   c=`Command: ARC\nSpecify start point of arc or [Center]: (left end)\nSpecify second point of arc or [Center/End]: E\nSpecify end point of arc: (${L} to the right)\nSpecify center point of arc or [Angle/Direction/Radius]: R\nSpecify radius of arc: ${n2(R)}`}
+  $('svDraw').innerHTML=s;out('oDraw',o);cmd('cDraw',c)};
+ bind(['dsh','dcr','drw','drh','drf','dpn','dpr','dpm','dea','deb','das','dah'],run)});
+
+/* ============ 3 modify ============ */
+init('modify',()=>{
+ const Lsh=[[0,0],[30,0],[30,10],[10,10],[10,30],[0,30]],groups=['move','copy','rotate','scale','mirror','offset','arrayr','arrayp'];
+ const T=(p,dx,dy)=>p.map(q=>[q[0]+dx,q[1]+dy]);
+ function fit(id,items,W=520,H=300,pad=30){
+  const all=[];items.forEach(it=>{if(it.pts)all.push(...it.pts);if(it.a)all.push(it.a,it.b);if(it.p)all.push(it.p)});
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;all.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  const w=Math.max(x1-x0,1),h=Math.max(y1-y0,1),k=Math.min((W-2*pad)/w,(H-2*pad)/h,6),ox=(W-w*k)/2-x0*k,oy=(H+h*k)/2+y0*k;
+  const M=p=>[ox+p[0]*k,oy-p[1]*k];let s=gridLines(W,H,20,'#141c24');
+  items.forEach(it=>{
+   if(it.t==='poly')s+=pg(it.pts.map(M),it.c,it.f||'none',it.w||2,it.d?DASH:'');
+   else if(it.t==='line'){const a=M(it.a),b=M(it.b);s+=ln(a[0],a[1],b[0],b[1],it.c,it.w||1.4,it.d?DASH:'')}
+   else if(it.t==='dot'){const p=M(it.p);s+=ci(p[0],p[1],it.r||3.5,it.c,it.c)}
+   else if(it.t==='txt'){const p=M(it.p);s+=tx(p[0]+(it.dx||0),p[1]+(it.dy||0),it.s,it.an||'middle',it.c||CL.y,11)}
+   else if(it.t==='arc'){s+=pw(it.pts.map(M),it.c,it.w||1.5)}
+   else if(it.t==='circ'){const p=M(it.p);s+=ci(p[0],p[1],it.r*k,it.c,'none',it.w||1.3,it.d?DASH:'')}});
+  $(id).innerHTML=s;return k}
+ const GH=CL.d,RS=CL.c,AX=CL.y;
+ const run=()=>{
+  const op=$('mop').value;groups.forEach(g=>$('mg_'+g).hidden=g!==op);
+  let it=[],o=[],c='';const base={t:'dot',p:[0,0],c:CL.g};
+  if(op==='move'){const dx=V('mdx'),dy=V('mdy');it=[{t:'poly',pts:Lsh,c:GH,d:1},{t:'poly',pts:T(Lsh,dx,dy),c:RS,f:'rgba(53,224,255,.12)'},{t:'line',a:[0,0],b:[dx,dy],c:AX,d:1},base,{t:'dot',p:[dx,dy],c:CL.r}];
+   o=[['Displacement',n2(Math.hypot(dx,dy))],['Direction',n2((Math.atan2(dy,dx)*deg+360)%360,1)+'°'],['Objects',1]];c=`Command: MOVE\nSelect objects: 1 found\nSpecify base point or [Displacement]: 0,0\nSpecify second point: @${dx},${dy}`}
+  else if(op==='copy'){const n=V('cpn'),dx=40,dy=12;it=[{t:'poly',pts:Lsh,c:CL.w,f:'rgba(255,255,255,.06)'}];
+   for(let i=1;i<=n;i++)it.push({t:'poly',pts:T(Lsh,dx*i,dy*i),c:RS,f:'rgba(53,224,255,.12)'});it.push({t:'line',a:[0,0],b:[dx*n,dy*n],c:AX,d:1});
+   o=[['Copies made',n],['Objects now',n+1],['Spacing',n2(Math.hypot(dx,dy))]];c=`Command: COPY\nSelect objects: 1 found\nSpecify base point or [Displacement/mOde]: 0,0\nSpecify second point or [Array] <use first point as displacement>:`+Array.from({length:n},(_,i)=>`\n  @${dx*(i+1)},${dy*(i+1)}`).join('')+`\n  (Enter to finish)`}
+  else if(op==='rotate'){const a=V('mra')*rad;const R=Lsh.map(p=>rot(p,a));const arc=arcPts(0,0,22,0,a,30);it=[{t:'poly',pts:Lsh,c:GH,d:1},{t:'poly',pts:R,c:RS,f:'rgba(53,224,255,.12)'},{t:'arc',pts:arc,c:CL.m},{t:'txt',p:[22*Math.cos(a/2),22*Math.sin(a/2)],s:V('mra')+'°',dx:8,dy:-4,an:'start',c:CL.m},base];
+   o=[['Angle',V('mra')+'°'],['Direction',V('mra')>=0?'counter-clockwise':'clockwise'],['Area (unchanged)',500]];c=`Command: ROTATE\nSelect objects: 1 found\nSpecify base point: 0,0\nSpecify rotation angle or [Copy/Reference]: ${V('mra')}`}
+  else if(op==='scale'){const f=V('msc');it=[{t:'poly',pts:Lsh,c:GH,d:1},{t:'poly',pts:Lsh.map(p=>[p[0]*f,p[1]*f]),c:RS,f:'rgba(53,224,255,.12)'},base];
+   o=[['Scale factor',n2(f)],['Perimeter',n2(120)+' → '+n2(120*f)],['Area',n2(500)+' → '+n2(500*f*f)]];c=`Command: SCALE\nSelect objects: 1 found\nSpecify base point: 0,0\nSpecify scale factor or [Copy/Reference]: ${n2(f)}`}
+  else if(op==='mirror'){const a=V('mma')*rad,co=Math.cos(2*a),si=Math.sin(2*a),M=p=>[p[0]*co+p[1]*si,p[0]*si-p[1]*co],keep=$('mmk').checked;
+   it=[];if(keep)it.push({t:'poly',pts:Lsh,c:GH,d:1});it.push({t:'poly',pts:Lsh.map(M),c:RS,f:'rgba(53,224,255,.12)'},{t:'line',a:[-70*Math.cos(a),-70*Math.sin(a)],b:[70*Math.cos(a),70*Math.sin(a)],c:AX,d:1},{t:'txt',p:[60*Math.cos(a),60*Math.sin(a)],s:'mirror line',dy:-8,c:CL.y});
+   o=[['Mirror line',V('mma')+'°'],['Source',keep?'kept':'erased'],['Area (unchanged)',500]];c=`Command: MIRROR\nSelect objects: 1 found\nSpecify first point of mirror line: 0,0\nSpecify second point of mirror line: @10<${V('mma')}\nErase source objects? [Yes/No] <N>: ${keep?'N':'Y'}`}
+  else if(op==='offset'){const d=V('mod'),ins=$('mos').value==='in',w=60,h=40,ow=ins?w-2*d:w+2*d,oh=ins?h-2*d:h+2*d,ok=ow>0&&oh>0;
+   it=[{t:'poly',pts:[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],c:CL.w}];if(ok)it.push({t:'poly',pts:[[-ow/2,-oh/2],[ow/2,-oh/2],[ow/2,oh/2],[-ow/2,oh/2]],c:RS,f:'rgba(53,224,255,.1)'});
+   it.push({t:'line',a:[w/2,0],b:[ins?w/2-d:w/2+d,0],c:AX,w:2},{t:'txt',p:[w/2+(ins?-d/2:d/2),0],s:'d = '+d,dy:-8,c:CL.y});
+   o=ok?[['New size',n2(ow)+' × '+n2(oh)],['Perimeter',n2(2*(w+h))+' → '+n2(2*(ow+oh))],['Area',nf(w*h)+' → '+nf(ow*oh)]]:[['Result','offset fails'],['Reason','distance too large']];
+   c=`Command: OFFSET\nSpecify offset distance or [Through/Erase/Layer] <Through>: ${d}\nSelect object to offset: (pick the rectangle)\nSpecify point on ${ins?'inside':'outside'} side: (pick)\n`+(ok?'':'Offset fails: the distance is larger than half the width.')}
+  else if(op==='arrayr'){const r=V('mrr'),cl=V('mrc'),rs=V('mrs'),cs=V('mcs');for(let i=0;i<r;i++)for(let j=0;j<cl;j++)it.push({t:'poly',pts:T(Lsh,j*cs,i*rs),c:(i||j)?RS:CL.w,f:'rgba(53,224,255,.1)'});
+   o=[['Items',r*cl],['Overall width',n2((cl-1)*cs+30)],['Overall height',n2((r-1)*rs+30)]];c=`Command: ARRAYRECT\nSelect objects: 1 found\nType = Rectangular  Associative = Yes\nSelect grip to edit array or [ASsociative/Base point/COUnt/Spacing/COLumns/Rows/Levels/eXit]: COU\nEnter the number of columns: ${cl}\nEnter the number of rows: ${r}\nSelect grip ... [ASsociative/Base point/COUnt/Spacing/...]: S\nSpecify the distance between columns: ${cs}\nSpecify the distance between rows: ${rs}`}
+  else{const n=V('mpn'),F=V('mpa')*rad,Rr=V('mpr'),C=[15,15+Rr],step=F>=2*PI-1e-6?F/n:F/(n-1),keep=$('mpk').checked;
+   for(let i=0;i<n;i++){const a=i*step;it.push({t:'poly',pts:keep?Lsh.map(p=>rot(p,a,C)):T(Lsh,rot([15,15],a,C)[0]-15,rot([15,15],a,C)[1]-15),c:i?RS:CL.w,f:'rgba(53,224,255,.1)'})}
+   it.push({t:'circ',p:C,r:Rr,c:CL.d,d:1},{t:'dot',p:C,c:CL.r});
+   o=[['Items',n],['Angle between',n2(step*deg,1)+'°'],['Total sweep',n2((F>=2*PI-1e-6?F:step*(n-1))*deg,0)+'°']];c=`Command: ARRAYPOLAR\nSelect objects: 1 found\nSpecify center point of array: 15,${15+Rr}\nEnter number of items or [Angle between/Expression] <4>: ${n}\nSpecify the angle to fill (+=ccw, -=cw) <360>: ${V('mpa')}\n${keep?'Rotate items: Yes':'Rotate items: No'}`}
+  fit('svMod',it);out('oMod',o);cmd('cMod',c)};
+ bind(['mop','mdx','mdy','cpn','mra','msc','mma','mmk','mod','mos','mrr','mrc','mrs','mcs','mpn','mpa','mpr','mpk'],run)});
+
+init('corner',()=>{
+ const ox=200,oy=240,u=3,AL=70;
+ bind(['fan','fmo','fra','fd1','fd2'],()=>{
+  const th=V('fan')*rad,mo=$('fmo').value,r=V('fra'),d1=V('fd1'),d2=V('fd2'),M=p=>[ox+p[0]*u,oy-p[1]*u];
+  const uu=[1,0],vv=[Math.cos(th),Math.sin(th)],end=(d,v)=>[v[0]*d,v[1]*d];
+  let s=gridLines(520,270,20,'#141c24'),o=[],c='',warn='';
+  const a=M(end(AL,uu)),b=M(end(AL,vv)),O=M([0,0]);
+  s+=ln(O[0],O[1],a[0],a[1],CL.d,1.2,DASH)+ln(O[0],O[1],b[0],b[1],CL.d,1.2,DASH);
+  if(mo==='fil'){const t=r/Math.tan(th/2);
+   if(t>AL){warn=' (radius too large for these lines)';s+=ln(O[0],O[1],a[0],a[1],CL.w,2.4)+ln(O[0],O[1],b[0],b[1],CL.w,2.4)}
+   else{const T1=end(t,uu),T2=end(t,vv),cd=r/Math.sin(th/2),C=[Math.cos(th/2)*cd,Math.sin(th/2)*cd],a1=Math.atan2(T1[1]-C[1],T1[0]-C[0]);let a2=Math.atan2(T2[1]-C[1],T2[0]-C[0]),df=a2-a1;while(df>PI)df-=2*PI;while(df<-PI)df+=2*PI;
+    const arc=arcPts(C[0],C[1],r,a1,a1+df,30).map(M);const A1=M(T1),A2=M(T2);
+    s+=ln(A1[0],A1[1],a[0],a[1],CL.w,2.4)+ln(A2[0],A2[1],b[0],b[1],CL.w,2.4)+pw(arc,CL.c,2.6)+ci(M(C)[0],M(C)[1],3,CL.r,CL.r)+ci(A1[0],A1[1],3,CL.g,CL.g)+ci(A2[0],A2[1],3,CL.g,CL.g)+tx((O[0]+A1[0])/2,O[1]+16,'t = '+n2(t),'middle',CL.y,11);
+    o=[['Tangent length t',n2(t)],['Arc length',n2(r*(PI-th))],['Centre from corner',n2(cd)],['Arc angle',n2((PI-th)*deg,1)+'°']]}
+   c=`Command: FILLET\nCurrent settings: Mode = TRIM, Radius = ${r}\nSelect first object or [Undo/Polyline/Radius/Trim/mUltiple]: R\nSpecify fillet radius <${r}>: ${r}\nSelect first object: (pick line 1)\nSelect second object: (pick line 2)${warn}`}
+  else if(mo==='cha'){const P1=end(Math.min(d1,AL),uu),P2=end(Math.min(d2,AL),vv),A1=M(P1),A2=M(P2);
+   s+=ln(A1[0],A1[1],a[0],a[1],CL.w,2.4)+ln(A2[0],A2[1],b[0],b[1],CL.w,2.4)+ln(A1[0],A1[1],A2[0],A2[1],CL.c,2.6)+ci(A1[0],A1[1],3,CL.g,CL.g)+ci(A2[0],A2[1],3,CL.g,CL.g)+tx(O[0]+d1*u/2,O[1]+16,'d1 '+d1,'middle',CL.y,11);
+   const cl=Math.hypot(P1[0]-P2[0],P1[1]-P2[1]);o=[['Distance 1',d1],['Distance 2',d2],['Chamfer length',n2(cl)],['Corner cut off',n2(0.5*d1*d2*Math.sin(th))]];
+   c=`Command: CHAMFER\nSelect first line or [Undo/Polyline/Distance/Angle/Trim/mEthod/Multiple]: D\nSpecify first chamfer distance <${d1}>: ${d1}\nSpecify second chamfer distance <${d2}>: ${d2}\nSelect first line: (pick)\nSelect second line: (pick)`}
+  else{s+=ln(O[0],O[1],a[0],a[1],CL.w,2.4)+ln(O[0],O[1],b[0],b[1],CL.w,2.4)+ci(O[0],O[1],3.5,CL.g,CL.g);o=[['Result','sharp corner'],['Radius',0]];
+   c=`Command: FILLET\nSelect first object: (pick line 1)\nSelect second object, or shift-select to apply corner: (hold Shift, pick line 2)\n\nTwo lines that do not meet are trimmed or extended to a clean corner.`}
+  const ar=arcPts(O[0],O[1],24,0,-th,30);s+=pw(ar,CL.m,1.3)+tx(O[0]+30,O[1]-10,V('fan')+'°','start',CL.m,11);
+  $('svCor').innerHTML=s;out('oCor',o);cmd('cCor',c)})});
+
+init('trim',()=>{
+ bind(['tre'],()=>{
+  const e=V('tre'),ex=300,y=100,x0=60,xe=ex+e*3;
+  let s=gridLines(520,200,20,'#141c24')+ln(ex,20,ex,180,CL.y,2.4)+tx(ex+8,32,'cutting edge','start',CL.y,11);
+  let o,c;
+  if(e<0){s+=ln(x0,y,xe,y,CL.w,2.6)+ln(xe,y,ex,y,CL.g,2.6,DASH)+ci(xe,y,3,CL.w,CL.w)+ci(ex,y,4,CL.g,CL.g)+tx((xe+ex)/2,y-10,'gap '+(-e),'middle',CL.g,11);
+   o=[['Situation','line stops short'],['Gap',-e],['Use','EXTEND']];c=`Command: EXTEND\nSelect boundary edges: (pick the cutting edge) 1 found\nSelect object to extend: (pick the line near its end)\n→ the line now ends exactly on the edge.`}
+  else if(e===0){s+=ln(x0,y,ex,y,CL.w,2.6);o=[['Situation','line meets the edge'],['Gap',0],['Use','nothing to do']];c='The line already ends on the edge.'}
+  else{s+=ln(x0,y,ex,y,CL.w,2.6)+ln(ex,y,xe,y,CL.r,2.2,DASH)+ln(xe-4,y-6,xe+4,y+6,CL.r,2)+ln(xe-4,y+6,xe+4,y-6,CL.r,2)+tx((ex+xe)/2,y-10,'cut '+e,'middle',CL.r,11);
+   o=[['Situation','line crosses the edge'],['Overshoot',e],['Use','TRIM']];c=`Command: TRIM\nSelect cutting edges: (pick the cutting edge) 1 found\nSelect object to trim: (pick the part beyond the edge)\n→ the part beyond the edge is removed.`}
+  $('svTrim').innerHTML=s;out('oTrim',o);cmd('cTrim',c)})});
+
+/* ============ 4 snaps ============ */
+init('snap',()=>{
+ const W=520,H=300,svg=$('svSnap'),unit=p=>`${n2((p[0]-20)/5,1)}, ${n2((280-p[1])/5,1)}`;
+ const lines=[[[60,60],[260,60]],[[260,60],[260,200]],[[260,200],[60,200]],[[60,200],[60,60]],[[120,250],[380,110]]],CC=[400,170],CR=60,LP=[170,262];
+ const cand=[];const add=(m,p,l)=>cand.push({m,p,l});
+ lines.forEach(([a,b])=>{add('end',a,'Endpoint');add('end',b,'Endpoint');add('mid',[(a[0]+b[0])/2,(a[1]+b[1])/2],'Midpoint')});
+ add('cen',CC,'Center');[[CR,0],[0,CR],[-CR,0],[0,-CR]].forEach(q=>add('qua',[CC[0]+q[0],CC[1]+q[1]],'Quadrant'));
+ const segInt=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)return null;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return(t>=-1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9)?[a[0]+t*r[0],a[1]+t*r[1]]:null};
+ for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){const p=segInt(...lines[i],...lines[j]);if(p&&!cand.some(c=>c.m==='int'&&Math.hypot(c.p[0]-p[0],c.p[1]-p[1])<1))add('int',p,'Intersection')}
+ lines.forEach(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],A=dx*dx+dy*dy,B=2*(dx*(a[0]-CC[0])+dy*(a[1]-CC[1])),C=(a[0]-CC[0])**2+(a[1]-CC[1])**2-CR*CR,D=B*B-4*A*C;if(D>=0)[(-B-Math.sqrt(D))/(2*A),(-B+Math.sqrt(D))/(2*A)].forEach(t=>{if(t>=0&&t<=1)add('int',[a[0]+t*dx,a[1]+t*dy],'Intersection')})});
+ lines.forEach(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=((LP[0]-a[0])*dx+(LP[1]-a[1])*dy)/(dx*dx+dy*dy);if(t>=0&&t<=1)add('per',[a[0]+t*dx,a[1]+t*dy],'Perpendicular')});
+ const near=(m)=>{let best=null;lines.forEach(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1];let t=((m[0]-a[0])*dx+(m[1]-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));const p=[a[0]+t*dx,a[1]+t*dy],d=Math.hypot(p[0]-m[0],p[1]-m[1]);if(!best||d<best.d)best={p,d}});
+  const dc=Math.hypot(m[0]-CC[0],m[1]-CC[1]);if(dc>0.01){const p=[CC[0]+(m[0]-CC[0])/dc*CR,CC[1]+(m[1]-CC[1])/dc*CR],d=Math.abs(dc-CR);if(!best||d<best.d)best={p,d}}return best};
+ const glyph=(m,p)=>{const[x,y]=p,c=CL.y;
+  if(m==='end')return rc(x-6,y-6,12,12,c,'none',2.4);
+  if(m==='mid')return pg([[x,y-7],[x-7,y+6],[x+7,y+6]],c,'none',2.4);
+  if(m==='cen')return ci(x,y,7,c,'none',2.4);
+  if(m==='qua')return pg([[x,y-7],[x+7,y],[x,y+7],[x-7,y]],c,'none',2.4);
+  if(m==='int')return ln(x-6,y-6,x+6,y+6,c,2.4)+ln(x-6,y+6,x+6,y-6,c,2.4);
+  if(m==='per')return pw([[x-7,y-7],[x-7,y+6],[x+7,y+6]],c,2.4)+rc(x-7,y-1,6,7,c,'none',1.4);
+  return pw([[x-6,y-6],[x+6,y-6],[x-6,y+6],[x+6,y+6],[x-6,y-6]],c,2.4)};
+ const ids={end:'sn_end',mid:'sn_mid',cen:'sn_cen',qua:'sn_qua',int:'sn_int',per:'sn_per',nea:'sn_nea'};
+ let mouse=[200,170];
+ const draw=()=>{
+  let s=gridLines(W,H,20,'#141c24');lines.forEach(([a,b])=>s+=ln(a[0],a[1],b[0],b[1],CL.w,2));s+=ci(CC[0],CC[1],CR,CL.w,'none',2)+ci(LP[0],LP[1],4,CL.r,CL.r)+tx(LP[0]+8,LP[1]+4,'last point','start',CL.r,11);
+  if($('sn_all').checked)cand.forEach(c=>{if($(ids[c.m]).checked)s+=ci(c.p[0],c.p[1],2.2,'#4b8f6a','#4b8f6a',1)});
+  let best=null,bd=18;cand.forEach(c=>{if(!$(ids[c.m]).checked)return;const d=Math.hypot(c.p[0]-mouse[0],c.p[1]-mouse[1]);if(d<bd){bd=d;best=c}});
+  if(!best&&$('sn_nea').checked){const n=near(mouse);if(n&&n.d<=18)best={m:'nea',p:n.p,l:'Nearest'}}
+  let o;if(best){s+=glyph(best.m,best.p);const lx=Math.min(best.p[0]+12,W-112),ly=Math.max(best.p[1]-12,20);s+=rc(lx-4,ly-14,108,19,'#2a3340','#161d25',1)+tx(lx,ly,best.l,'start',CL.y,12);o=[['Snap',best.l],['Point',unit(best.p)]]}
+  else o=[['Snap','none in range'],['Cursor',unit(mouse)]];
+  s+=ci(mouse[0],mouse[1],18,'#2f6f8f','none',1,DOT)+ln(mouse[0]-10,mouse[1],mouse[0]+10,mouse[1],CL.w,1)+ln(mouse[0],mouse[1]-10,mouse[0],mouse[1]+10,CL.w,1);
+  svg.innerHTML=s;out('oSnap',o)};
+ const mv=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());mouse=[q.x,q.y];draw()};
+ svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);
+ Object.values(ids).concat(['sn_all']).forEach(i=>$(i).addEventListener('change',draw));draw()});
+
+init('polar',()=>{
+ const svg=$('svPolar'),R=[130,130];let m=[330,50];
+ const draw=()=>{
+  const inc=V('pol_inc'),tol=5,dx=m[0]-R[0],dy=R[1]-m[1];let a=Math.atan2(dy,dx)*deg;if(a<0)a+=360;const dist=Math.hypot(dx,dy),sn=Math.round(a/inc)*inc,on=Math.abs(a-sn)<=tol||Math.abs(a-sn)>=360-tol;
+  let s=gridLines(520,260,20,'#141c24');
+  for(let t=0;t<360;t+=inc){const r=t*rad;s+=ln(R[0],R[1],R[0]+Math.cos(r)*480,R[1]-Math.sin(r)*480,'#22313d',1)}
+  s+=ci(R[0],R[1],4,CL.g,CL.g);
+  let o;if(on){const r=sn*rad,p=[R[0]+Math.cos(r)*dist,R[1]-Math.sin(r)*dist];s+=ln(R[0],R[1],R[0]+Math.cos(r)*480,R[1]-Math.sin(r)*480,CL.g,1.2,DOT)+ln(R[0],R[1],p[0],p[1],CL.c,2.6)+ci(p[0],p[1],4,CL.c,CL.c)+tx(p[0]+10,p[1]-10,`Polar: ${n2(dist/5,1)} &lt; ${sn%360}°`,p[0]>380?'end':'start',CL.y,12);o=[['Raw angle',n2(a,1)+'°'],['Tracking','on at '+(sn%360)+'°'],['Distance',n2(dist/5,1)]]}
+  else{s+=ln(R[0],R[1],m[0],m[1],CL.d,1.6);o=[['Raw angle',n2(a,1)+'°'],['Tracking','off (not within 5°)'],['Distance',n2(dist/5,1)]]}
+  s+=ci(m[0],m[1],3,CL.w,'none',1);svg.innerHTML=s;out('oPolar',o)};
+ const mv=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());m=[q.x,q.y];draw()};
+ svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);$('pol_inc').addEventListener('change',draw);draw()});
+
+/* ============ 5 layers ============ */
+init('layers',()=>{
+ const LY=[{n:'WALL',c:CL.w,lt:'Continuous',lw:'0.50',on:1,fr:0,lk:0},{n:'DOOR',c:CL.g,lt:'Continuous',lw:'0.25',on:1,fr:0,lk:0},{n:'WINDOW',c:CL.c,lt:'Continuous',lw:'0.25',on:1,fr:0,lk:0},{n:'FURN',c:CL.b,lt:'Continuous',lw:'0.18',on:1,fr:0,lk:0},{n:'HATCH',c:CL.d,lt:'Continuous',lw:'0.13',on:1,fr:0,lk:0},{n:'DIM',c:CL.y,lt:'Continuous',lw:'0.18',on:1,fr:0,lk:0},{n:'TEXT',c:CL.m,lt:'Continuous',lw:'0.18',on:1,fr:0,lk:0},{n:'CENTER',c:CL.r,lt:'CENTER (dash-dot)',lw:'0.13',on:1,fr:0,lk:0}];
+ const G={
+ WALL:c=>[[95,50,150,50],[210,50,425,50],[95,270,300,270],[360,270,425,270],[95,50,95,200],[95,250,95,270],[425,50,425,270],[260,50,260,130],[260,180,260,270]].map(l=>ln(...l,c,7,'stroke-linecap="square"')).join(''),
+ DOOR:c=>pw([[260,180],[210,180]],c,2)+pw(arcPts(260,180,50,PI,PI*1.5,20),c,1.4)+pw([[95,250],[145,250]],c,2)+pw(arcPts(95,250,50,0,-PI/2,20),c,1.4),
+ WINDOW:c=>[48,50,52].map(y=>ln(150,y,210,y,c,1.4)+ln(300,y+220,360,y+220,c,1.4)).join('')+ln(150,46,150,54,c,1.4)+ln(210,46,210,54,c,1.4)+ln(300,266,300,274,c,1.4)+ln(360,266,360,274,c,1.4),
+ FURN:c=>rc(330,72,80,78,c,'none',1.5)+rc(336,78,30,16,c,'none',1.2)+rc(374,78,30,16,c,'none',1.2)+ci(170,150,22,c,'none',1.5)+[[170,114],[170,186],[134,150],[206,150]].map(p=>rc(p[0]-7,p[1]-7,14,14,c,'none',1.2)).join('')+rc(110,236,92,24,c,'none',1.5),
+ HATCH:c=>rc(372,206,50,60,c,'url(#lyHatch)',1.2),
+ DIM:c=>ln(95,26,425,26,c,1.2)+ln(95,20,95,46,c,1)+ln(425,20,425,46,c,1)+tx(260,20,'6000','middle',c,12)+ln(458,50,458,270,c,1.2)+ln(425,50,462,50,c,1)+ln(425,270,462,270,c,1)+tx(450,164,'4000','middle',c,12,'transform="rotate(-90 450 164)"'),
+ TEXT:c=>tx(178,108,'LIVING','middle',c,14)+tx(366,176,'BEDROOM','middle',c,13)+tx(397,236,'BATH','middle',c,11),
+ CENTER:c=>ln(260,34,260,292,c,1.2,'stroke-dasharray="14 3 2 3"')+ln(75,160,445,160,c,1.2,'stroke-dasharray="14 3 2 3"')};
+ const tb=$('lyT');
+ const table=()=>{tb.innerHTML='<tr><th>Layer</th><th>On</th><th>Freeze</th><th>Lock</th><th>Colour</th><th>Linetype</th><th>Weight (mm)</th></tr>'+LY.map((l,i)=>`<tr><td class="k">${l.n}</td><td><input type="checkbox" data-i="${i}" data-k="on" aria-label="${l.n} on"${l.on?' checked':''}></td><td><input type="checkbox" data-i="${i}" data-k="fr" aria-label="${l.n} freeze"${l.fr?' checked':''}></td><td><input type="checkbox" data-i="${i}" data-k="lk" aria-label="${l.n} lock"${l.lk?' checked':''}></td><td><span class="sw" style="background:${l.c}"></span></td><td>${l.lt}</td><td>${l.lw}</td></tr>`).join('')};
+ const draw=()=>{
+  let s=`<defs><pattern id="lyHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="4" x2="8" y2="4" stroke="${CL.d}" stroke-width="1"/></pattern></defs>`+gridLines(520,330,40,'#12181e');
+  let vis=0,lock=0,fr=0,off=0;LY.forEach(l=>{if(l.fr){fr++;return}if(!l.on){off++;return}vis++;if(l.lk)lock++;s+=`<g opacity="${l.lk?.4:1}">${G[l.n](l.c)}</g>`});
+  $('svLay').innerHTML=s;out('oLay',[['Visible layers',vis+' of '+LY.length],['Locked (faded)',lock],['Off',off],['Frozen',fr]])};
+ tb.addEventListener('change',e=>{const t=e.target;if(t.dataset.k){const l=LY[+t.dataset.i];l[t.dataset.k]=t.checked?1:0;draw()}});
+ $('lyAll').onclick=()=>{LY.forEach(l=>{l.on=1;l.fr=0;l.lk=0});table();draw()};
+ $('lyIso').onclick=()=>{LY.forEach(l=>{l.on=l.n==='WALL'?1:0;l.fr=0;l.lk=0});table();draw()};
+ table();draw()});
+
+/* ============ 6 dimensions ============ */
+init('dims',()=>{
+ bind(['dsc','dth','dds'],()=>{
+  const N=V('dsc'),th=+$('dth').value,m=$('dds').value,ds=m==='1'?1:m==='m'?N:2*N,txtH=th*ds,k=0.06,x0=70,y0=60,w=6000*k,h=4000*k;
+  const px=txtH*k,asz=2.5*ds*k,gap=0.625*ds*k,ext=1.25*ds*k;
+  let s=gridLines(520,300,30,'#141c24')+rc(x0,y0,w,h,CL.c,'rgba(53,224,255,.07)',2.4);
+  const dy=y0+h+Math.max(30,ext+12);
+  s+=ln(x0,y0+h+gap,x0,dy+ext,CL.y,1)+ln(x0+w,y0+h+gap,x0+w,dy+ext,CL.y,1)+ln(x0,dy,x0+w,dy,CL.y,1.2);
+  const ar=(x,d)=>pg([[x,dy],[x+d*Math.max(asz,0.6),dy-Math.max(asz/3,0.3)],[x+d*Math.max(asz,0.6),dy+Math.max(asz/3,0.3)]],CL.y,CL.y,1);
+  s+=ar(x0,1)+ar(x0+w,-1)+tx(x0+w/2,dy-3-Math.min(px,60)*0.1,'6000','middle',CL.y,Math.max(px,1.2));
+  const dx=x0+w+Math.max(30,ext+12);s+=ln(x0+w+gap,y0,dx+ext,y0,CL.y,1)+ln(x0+w+gap,y0+h,dx+ext,y0+h,CL.y,1)+ln(dx,y0,dx,y0+h,CL.y,1.2)+tx(dx-3,y0+h/2,'4000','middle',CL.y,Math.max(px,1.2),`transform="rotate(-90 ${dx-3} ${y0+h/2})"`);
+  s+=tx(260,24,'Model space, 6000 × 4000 mm (drawn full size)','middle',CL.d,12);
+  $('svDim').innerHTML=s;
+  const plotted=txtH/N;
+  out('oDim',[['Model text height',n2(txtH)+' mm'],['Plotted text height',n2(plotted,3)+' mm'],['Arrow size (model)',n2(2.5*ds)+' mm'],['Result',Math.abs(plotted-th)<1e-9?'correct':(plotted<th?'too small':'too big')]]);
+  cmd('cDim',`Dimension style → Fit tab → "Use overall scale of": ${n2(ds)}\nText height on paper = ${th} mm\nModel text height   = ${th} × ${n2(ds)} = ${n2(txtH)} units\nPlotted at 1:${N}  → ${n2(plotted,3)} mm on paper\nLTSCALE is normally set to the plot scale factor: ${N}`)})});
+
+/* ============ 7 layout ============ */
+init('layout',()=>{
+ const SH={A4:[297,210],A3:[420,297],A2:[594,420],A1:[841,594]},STD=[1,2,5,10,20,50,100,200,500,1000];
+ bind(['shs','shl','shw','sha','shc'],()=>{
+  const[W,H]=SH[$('shs').value],L=V('shl'),B=V('shw'),a=V('sha'),vx=15,vy=15,vw=W-30,vh=H-30-25,needW=L+2*a,needH=B+2*a;
+  const fits=n=>vw*n/1000>=needW&&vh*n/1000>=needH;let N,auto=$('shc').value==='auto';
+  if(auto){N=STD.find(fits)||null}else N=+$('shc').value;
+  const svg=$('svSheet');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s=rc(0,0,W,H,'none','#1a232c',0)+rc(10,10,W-20,H-20,CL.w,'none',W/300)+rc(10,H-35,W-20,25,CL.w,'none',W/420)+tx(18,H-19,'SORAN CONSTRUCTION WORLD · LAYOUT',  'start',CL.d,W/45).replace('SORAN','SOREN')+rc(vx,vy,vw,vh,CL.c,'none',W/400,'stroke-dasharray="4 3"');
+  let o,c;
+  if(N){const pw_=L*1000/N,ph=B*1000/N,okf=pw_<=vw&&ph<=vh,bx=vx+(vw-pw_)/2,by=vy+(vh-ph)/2;
+   s+=`<clipPath id="shClip"><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}"/></clipPath><g clip-path="url(#shClip)">`+rc(bx,by,pw_,ph,okf?CL.g:CL.r,okf?'rgba(55,245,138,.12)':'rgba(255,82,82,.14)',W/260)+tx(bx+pw_/2,by+ph/2,`${L} × ${B} m`,'middle',okf?CL.g:CL.r,Math.max(W/38,2))+'</g>';
+   o=[['Viewport scale','1:'+N],['Viewport shows',n2(vw*N/1000,1)+' × '+n2(vh*N/1000,1)+' m'],['Building on paper',n2(pw_,0)+' × '+n2(ph,0)+' mm'],['Fits with dimensions?',fits(N)?'yes':(okf?'building yes, dimensions no':'NO')]];
+   c=`Layout tab → MVIEW → pick two corners\nDouble-click inside the viewport, then:\nCommand: ZOOM  →  ${N===1?'1XP':'1/'+N+'XP'}\nDouble-click outside to lock: VPORTS / Properties → Display locked: Yes`}
+  else{o=[['Viewport scale','none fits'],['Needs',n2(needW,1)+' × '+n2(needH,1)+' m'],['Try','a larger sheet']];c='No standard scale up to 1:1000 fits this sheet.'}
+  svg.innerHTML=s;out('oSheet',o);cmd('cSheet',c)})});
+
+/* ============ 8 blocks ============ */
+init('blocks',()=>{
+ const Wd=60,def=(t,c)=>{
+  if(t==='swing')return ln(0,0,0,-Wd,c,2.6)+pw(arcPts(0,0,Wd,-PI/2,0,24),c,1.4)+ln(0,0,Wd,0,CL.d,1);
+  if(t==='slide')return rc(0,-8,Wd*0.58,6,c,'rgba(255,255,255,.1)',2)+rc(Wd*0.42,-2,Wd*0.58,6,c,'rgba(255,255,255,.1)',2)+ln(0,0,Wd,0,CL.d,1);
+  return ln(0,0,0,-Wd/2,c,2.6)+pw(arcPts(0,0,Wd/2,-PI/2,0,16),c,1.4)+ln(Wd,0,Wd,-Wd/2,c,2.6)+pw(arcPts(Wd,0,Wd/2,-PI/2,-PI,16),c,1.4)+ln(0,0,Wd,0,CL.d,1)};
+ bind(['bk_t','bk_s','bk_r','bk_n','bk_f'],()=>{
+  const t=$('bk_t').value,sc=V('bk_s'),r=V('bk_r'),n=V('bk_n'),fl=$('bk_f').checked;
+  let s=gridLines(520,260,20,'#141c24')+rc(14,14,150,180,CL.d,'none',1,DASH)+tx(89,32,'block DOOR','middle',CL.d,12);
+  s+=`<g transform="translate(60 130) scale(1.15)">${def(t,CL.g)}</g>`+ci(60,130,6,CL.r,'none',1.6)+ln(54,130,66,130,CL.r,1.2)+ln(60,124,60,136,CL.r,1.2)+tx(89,186,'base point','middle',CL.r,11);
+  s+=rc(184,196,322,16,CL.d,'#1b242d',1.4)+tx(345,232,'wall','middle',CL.d,11);
+  const xs=[240,350,450].slice(0,n);
+  xs.forEach(x=>{s+=`<g transform="translate(${x} 196) rotate(${-r}) scale(${(fl?-1:1)*sc} ${sc})">${def(t,CL.g)}</g>`+ci(x,196,3,CL.r,CL.r)});
+  $('svBlock').innerHTML=s;
+  out('oBlock',[['Instances',n],['Door width',nf(900*sc)+' mm'],['X scale',(fl?'-':'')+n2(sc)],['Rotation',r+'°']]);
+  cmd('cBlock',`Command: INSERT\nChoose block or [Basepoint/Scale/Rotate]: DOOR\nSpecify insertion point or [Basepoint/Scale/Rotate]: S\nSpecify scale factor: ${fl?'-':''}${n2(sc)}\nSpecify insertion point or [Basepoint/Scale/Rotate]: R\nSpecify rotation angle: ${r}\nSpecify insertion point: (pick)    ×${n}\n\nRedefine DOOR (BLOCK, same name) and all ${n} copies update.`)})});
+
+/* ============ 9 area and hatch ============ */
+init('area',()=>{
+ const svg=$('svArea'),k=40,ox=40,oy=280,X=x=>ox+x*k,Y=y=>oy-y*k;let pts=[[1,1],[8,1],[8,4],[5,6.5],[1,5]],drag=-1;
+ const inter=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-12)return false;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return t>1e-9&&t<1-1e-9&&u>1e-9&&u<1-1e-9};
+ const crosses=()=>{const n=pts.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(j===i+1||(i===0&&j===n-1))continue;if(inter(pts[i],pts[(i+1)%n],pts[j],pts[(j+1)%n]))return true}return false};
+ const pat=(p,sc,an)=>{const t=`patternTransform="rotate(${an}) scale(${sc})"`,c='#9fb0c0';
+  if(p==='ANSI31')return `<pattern id="hp" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(${45+an}) scale(${sc})"><line x1="0" y1="4" x2="8" y2="4" stroke="${c}" stroke-width="1"/></pattern>`;
+  if(p==='ANSI37')return `<pattern id="hp" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(${45+an}) scale(${sc})"><path d="M0 4H8M4 0V8" stroke="${c}" stroke-width="1"/></pattern>`;
+  if(p==='BRICK')return `<pattern id="hp" width="28" height="14" patternUnits="userSpaceOnUse" ${t}><path d="M0 0H28M0 7H28M0 14H28M0 0V7M14 7V14" stroke="${c}" stroke-width="1" fill="none"/></pattern>`;
+  return `<pattern id="hp" width="18" height="18" patternUnits="userSpaceOnUse" ${t}><circle cx="3" cy="4" r="1.1" fill="${c}"/><circle cx="12" cy="9" r="1.1" fill="${c}"/><circle cx="6" cy="15" r="1.1" fill="${c}"/><path d="M13 2l3 2M2 10l2-1" stroke="${c}" stroke-width="1"/></pattern>`};
+ const draw=()=>{
+  const A=area(pts),a=Math.abs(A);let per=0,cx=0,cy=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];per+=Math.hypot(q[0]-p[0],q[1]-p[1]);const c=p[0]*q[1]-q[0]*p[1];cx+=(p[0]+q[0])*c;cy+=(p[1]+q[1])*c});cx/=6*A;cy/=6*A;
+  const hp=$('hp').value,cr=crosses();let s=gridLines(520,300,k,'#141c24');
+  for(let x=0;x<=12;x++)if(x%2===0)s+=tx(X(x),oy+14,x,'middle',CL.d,10);for(let y=0;y<=6;y++)s+=tx(ox-8,Y(y)+4,y,'end',CL.d,10);
+  const scr=pts.map(p=>[X(p[0]),Y(p[1])]);
+  if(hp==='SOLID')s+=pg(scr,'none','rgba(98,180,255,.35)',0);else if(hp!=='NONE')s+=`<defs>${pat(hp,V('hs'),V('ha'))}</defs>`+pg(scr,'none','url(#hp)',0);
+  s+=pg(scr,cr?CL.r:CL.c,'none',2.6);
+  scr.forEach((p,i)=>s+=`<circle data-i="${i}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="9" fill="${i===drag?CL.y:'#0e1318'}" stroke="${CL.g}" stroke-width="2.4" style="cursor:grab"/>`+tx(p[0]+12,p[1]-10,`${n2(pts[i][0],1)},${n2(pts[i][1],1)}`,'start',CL.d,10));
+  if(!cr)s+=ln(X(cx)-6,Y(cy),X(cx)+6,Y(cy),CL.r,1.6)+ln(X(cx),Y(cy)-6,X(cx),Y(cy)+6,CL.r,1.6)+tx(X(cx)+8,Y(cy)+16,'centroid','start',CL.r,10);
+  svg.innerHTML=s;
+  out('oArea',[['Area',n2(a)+' m²'],['Perimeter',n2(per)+' m'],['Area in ft²',n2(a*10.7639,1)],['Centroid',cr?'-':`${n2(cx)}, ${n2(cy)}`]]);
+  cmd('cArea',`Command: AREA\nSpecify first corner point or [Object/Add area/Subtract area/eXit]: O\nSelect objects: (pick the closed polyline)\nArea = ${n2(a)} sq. m, Perimeter = ${n2(per)} m`+(cr?'\n\nWARNING: the boundary crosses itself. This number is not the real area.':''))};
+ const pos=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());let x=(q.x-ox)/k,y=(oy-q.y)/k;if($('hsn').checked){x=Math.round(x*2)/2;y=Math.round(y*2)/2}return[Math.max(0,Math.min(11.5,x)),Math.max(0,Math.min(6.5,y))]};
+ svg.addEventListener('pointerdown',e=>{const t=e.target.closest('circle[data-i]');if(!t)return;drag=+t.dataset.i;svg.setPointerCapture(e.pointerId);e.preventDefault()});
+ svg.addEventListener('pointermove',e=>{if(drag<0)return;pts[drag]=pos(e);draw()});
+ const up=()=>{if(drag>=0){drag=-1;draw()}};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ ['hp','hs','ha','hsn'].forEach(i=>{$(i).addEventListener('input',()=>{if(i==='hsn'&&$('hsn').checked)pts=pts.map(p=>[Math.round(p[0]*2)/2,Math.round(p[1]*2)/2]);draw()});$(i).addEventListener('change',draw)});draw()});
+
+/* ============ 10 workflow ============ */
+init('flow',()=>{
+ const ST=[
+ ['Set up the drawing','UNITS  →  Type: Decimal, Precision 0, Insertion scale: Millimeters\nLIMITS  →  0,0  then  12000,9000\nZOOM  →  E (extents)\nSAVEAS  →  start from your office template (.dwt)','Decide the unit before drawing a single line. Here 1 unit = 1 mm, and the room is drawn at 5000 × 4000 units.'],
+ ['Create layers','LAYER  →  New: WALL, DOOR, WINDOW, DIM, TEXT, HATCH\nSet colour, linetype and lineweight for each','Layers come before geometry, so every object lands on the right layer from the start.'],
+ ['Outer rectangle','Set layer WALL current\nRECTANG  →  0,0  →  @5000,4000','The outer face of the walls. A rectangle is one closed polyline.'],
+ ['Wall thickness by OFFSET','OFFSET  →  230\nSelect the rectangle  →  click inside','A 230 mm (nine inch) brick wall. One OFFSET makes the inner face and the clear room size 4540 × 3540.'],
+ ['Door and window openings','TRIM  →  Enter (all objects are cutting edges)\nPick the wall lines inside the openings\nLINE  →  close the jambs with endpoint snap','Door 1000 wide, window 1500 wide. Always pick the end points with object snap, not by eye.'],
+ ['Insert the door block','Set layer DOOR current\nINSERT  →  DOOR  →  pick the hinge point  →  rotation 0','A block keeps every door identical and quick to change.'],
+ ['Window lines','Set layer WINDOW current\nLINE across the opening  →  OFFSET 115 for the middle line','Three lines across the 230 mm wall is the usual plan symbol for a window.'],
+ ['Dimension','Set layer DIM current, DIMSCALE = 50 for a 1:50 plot\nDIMLINEAR  →  pick the two corners  →  place\nDIMCONTINUE for chains','Dimension text is sized by DIMSCALE, so set it first.'],
+ ['Hatch, text and area','HATCH  →  ANSI31 inside the wall areas\nMTEXT  →  room name\nAREA  →  Object  →  pick the inner polyline  →  16.07 m²','Hatch the cut walls, label the room, and read the clear area from the inner boundary.'],
+ ['Layout and plot','Click a Layout tab  →  PAGESETUP (A4, PDF)\nMVIEW  →  viewport  →  ZOOM 1/50XP\nLock the viewport  →  PLOT','Set the sheet and scale in the layout, never by scaling the drawing in model space.']];
+ const k=0.06,rx=40,ry=30,rw=5000*k,rh=4000*k,t=230*k;let step=0,timer=null;
+ const draw=()=>{
+  let s=gridLines(520,300,30,'#141c24');
+  const doorX=rx+800*k,doorW=1000*k,winX=rx+2000*k,winW=1500*k,yb=ry+rh,gaps=[[doorX,yb-t,doorW,t],[winX,ry,winW,t]];
+  if(step===0){s+=ln(rx,yb,rx+60,yb,CL.r,2)+ln(rx,yb,rx,yb-60,CL.g,2)+tx(rx+66,yb+4,'X','start',CL.r,11)+tx(rx-2,yb-66,'Y','middle',CL.g,11)+tx(260,150,'Units: millimetres · 12000 × 9000 limits','middle',CL.d,13)}
+  if(step>=1){['WALL','DOOR','WINDOW','DIM','TEXT','HATCH'].forEach((n,i)=>{const c=[CL.w,CL.g,CL.c,CL.y,CL.m,CL.d][i];s+=rc(372,40+i*22,14,14,c,c,1)+tx(394,52+i*22,n,'start',CL.w,12)})}
+  if(step>=8){const seg=[[rx,ry,winX-rx,t],[winX+winW,ry,rx+rw-winX-winW,t],[rx,yb-t,doorX-rx,t],[doorX+doorW,yb-t,rx+rw-doorX-doorW,t],[rx,ry+t,t,rh-2*t],[rx+rw-t,ry+t,t,rh-2*t]];
+   s+=`<defs><pattern id="fh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="3" x2="6" y2="3" stroke="${CL.d}" stroke-width="1"/></pattern></defs>`+seg.map(q=>rc(...q,'none','url(#fh)',0)).join('')}
+  if(step>=2)s+=rc(rx,ry,rw,rh,CL.w,'none',step>=3?1.6:2.2);
+  if(step>=3)s+=rc(rx+t,ry+t,rw-2*t,rh-2*t,CL.w,'none',1.6);
+  if(step>=4){gaps.forEach(g=>{s+=rc(g[0]+0.8,g[1]-1,g[2]-1.6,g[3]+2,'none','#0e1318',0).replace('fill="#0e1318"','fill="#0e1318"');});
+   s+=rc(doorX,yb-t-2,doorW,t+4,'none','#0e1318',0)+rc(winX,ry-2,winW,t+4,'none','#0e1318',0)+ln(doorX,yb-t,doorX,yb,CL.w,1.6)+ln(doorX+doorW,yb-t,doorX+doorW,yb,CL.w,1.6)+ln(winX,ry,winX,ry+t,CL.w,1.6)+ln(winX+winW,ry,winX+winW,ry+t,CL.w,1.6)}
+  if(step>=5){const hx=doorX+doorW,hy=yb-t;s+=ln(hx,hy,hx,hy-doorW,CL.g,2.2)+pw(arcPts(hx,hy,doorW,-PI/2,-PI,24),CL.g,1.3)}
+  if(step>=6)[ry,ry+t/2,ry+t].forEach(y=>s+=ln(winX,y,winX+winW,y,CL.c,1.5));
+  if(step>=7){const dy=yb+22,dx=rx+rw+22;s+=ln(rx,yb+4,rx,dy+6,CL.y,1)+ln(rx+rw,yb+4,rx+rw,dy+6,CL.y,1)+ln(rx,dy,rx+rw,dy,CL.y,1.2)+tx(rx+rw/2,dy-4,'5000','middle',CL.y,11)+ln(rx+rw+4,ry,dx+6,ry,CL.y,1)+ln(rx+rw+4,yb,dx+6,yb,CL.y,1)+ln(dx,ry,dx,yb,CL.y,1.2)+tx(dx-4,ry+rh/2,'4000','middle',CL.y,11,`transform="rotate(-90 ${dx-4} ${ry+rh/2})"`)}
+  if(step>=8)s+=tx(rx+rw/2,ry+rh/2,'ROOM','middle',CL.m,15)+tx(rx+rw/2,ry+rh/2+18,'16.07 m²','middle',CL.m,12);
+  if(step>=9)s+=rc(10,6,500,288,CL.o,'none',1.4,DASH)+tx(500,22,'Layout1 · A4 · 1:50 · PDF','end',CL.o,11);
+  $('svFlow').innerHTML=s;
+  $('fst').value=step;$('o_fst').textContent=step;
+  out('oFlow',[['Step',(step+1)+' of '+ST.length],['Task',ST[step][0]],['Clear room',step>=3?'4540 × 3540':'-'],['Clear area',step>=3?'16.07 m²':'-']]);
+  cmd('cFlow',ST[step][1]);$('fWhy').textContent=ST[step][2];$('fBack').disabled=step===0;$('fNext').disabled=step===ST.length-1};
+ const stop=()=>{if(timer){clearInterval(timer);timer=null;$('fPlay').textContent='▶ Play'}};
+ $('fBack').onclick=()=>{stop();step=Math.max(0,step-1);draw()};
+ $('fNext').onclick=()=>{stop();step=Math.min(ST.length-1,step+1);draw()};
+ $('fst').addEventListener('input',()=>{stop();step=V('fst');draw()});
+ $('fPlay').onclick=()=>{if(timer){stop();return}if(step>=ST.length-1)step=0;draw();$('fPlay').textContent='❚❚ Pause';timer=setInterval(()=>{if(step>=ST.length-1){stop();return}step++;draw()},1700)};
+ draw()});
+
+/* ============ 11 commands ============ */
+init('cmds',()=>{
+ const C=[['L','LINE','Draw','Straight line segments'],['PL','PLINE','Draw','Connected lines and arcs as one object'],['C','CIRCLE','Draw','Circle by centre, 2 points or 3 points'],['A','ARC','Draw','Arc by several methods'],['REC','RECTANG','Draw','Rectangle (also chamfer, fillet, dimensions)'],['POL','POLYGON','Draw','Regular polygon, 3 to 1024 sides'],['EL','ELLIPSE','Draw','Ellipse or elliptical arc'],['SPL','SPLINE','Draw','Smooth curve through points'],['XL','XLINE','Draw','Infinite construction line'],['PO','POINT','Draw','Point object'],['DIV','DIVIDE','Draw','Place points or blocks at equal parts'],['ME','MEASURE','Draw','Place points at set lengths'],['REG','REGION','Draw','Turn a closed boundary into a 2D region'],['H','HATCH','Draw','Fill a closed area with a pattern'],
+ ['E','ERASE','Modify','Delete objects'],['M','MOVE','Modify','Move objects'],['CO','COPY','Modify','Copy objects (CP also works)'],['RO','ROTATE','Modify','Rotate about a base point'],['SC','SCALE','Modify','Enlarge or reduce'],['MI','MIRROR','Modify','Mirror image about a line'],['O','OFFSET','Modify','Parallel copy at a distance'],['TR','TRIM','Modify','Cut objects back to a cutting edge'],['EX','EXTEND','Modify','Lengthen objects to a boundary'],['F','FILLET','Modify','Round a corner with a radius'],['CHA','CHAMFER','Modify','Cut a corner with a bevel'],['AR','ARRAY','Modify','Rectangular, polar or path array'],['S','STRETCH','Modify','Move part of an object, stretching the rest'],['LEN','LENGTHEN','Modify','Change length of an open object'],['BR','BREAK','Modify','Break an object into two'],['J','JOIN','Modify','Join lines or polylines into one object'],['X','EXPLODE','Modify','Break a block or polyline into pieces'],['PE','PEDIT','Modify','Edit a polyline, or join lines into one'],['AL','ALIGN','Modify','Move and rotate to match points'],
+ ['T','MTEXT','Annotate','Multiline text (MT also works)'],['DT','TEXT','Annotate','Single line text'],['DLI','DIMLINEAR','Annotate','Horizontal or vertical dimension'],['DAL','DIMALIGNED','Annotate','Aligned dimension'],['DRA','DIMRADIUS','Annotate','Radius dimension'],['DDI','DIMDIAMETER','Annotate','Diameter dimension'],['DAN','DIMANGULAR','Annotate','Angle dimension'],['DCO','DIMCONTINUE','Annotate','Continue a dimension chain'],['DBA','DIMBASELINE','Annotate','Baseline dimensions'],['MLD','MLEADER','Annotate','Leader with a note'],['D','DIMSTYLE','Annotate','Dimension style manager'],['ST','STYLE','Annotate','Text style manager'],
+ ['DI','DIST','Inquiry','Distance and angle between two points'],['AA','AREA','Inquiry','Area and perimeter'],['ID','ID','Inquiry','Coordinates of a point'],['LI','LIST','Inquiry','Properties of selected objects'],['MA','MATCHPROP','Inquiry','Copy properties from one object to another'],['PR','PROPERTIES','Inquiry','Properties palette (Ctrl+1)'],
+ ['Z','ZOOM','View','Zoom the view (try E for extents, W for window)'],['P','PAN','View','Pan the view'],['RE','REGEN','View','Regenerate the drawing'],['UN','UNITS','View','Set units and precision'],['OS','OSNAP','View','Object snap settings dialog'],['DS','DSETTINGS','View','Drafting settings (snap, grid, polar, osnap)'],['OP','OPTIONS','View','Application options'],['PU','PURGE','View','Remove unused layers, blocks and styles'],['AU','AUDIT','View','Check and repair the drawing'],['U','UNDO','View','Undo the last action (Ctrl+Z)'],['MV','MVIEW','View','Make a layout viewport'],
+ ['LA','LAYER','Data','Layer manager'],['LT','LINETYPE','Data','Linetype manager'],['LTS','LTSCALE','Data','Linetype scale factor'],['B','BLOCK','Data','Create a block in this drawing'],['W','WBLOCK','Data','Write a block to a file'],['I','INSERT','Data','Insert a block or drawing'],['XR','XREF','Data','Attach an external reference'],['ATT','ATTDEF','Data','Define a block attribute'],['PL','PLOT','Data','Plot (Ctrl+P); the alias PLOT is not abbreviated, use Ctrl+P']].filter(r=>r[1]!=='PLOT');
+ const run=()=>{const q=$('cq').value.trim().toLowerCase(),g=$('cg').value;
+  const rows=C.filter(r=>(!g||(g==='View'?r[2]==='View':r[2]===g))&&(!q||r[0].toLowerCase()===q||r[1].toLowerCase().includes(q)||r[3].toLowerCase().includes(q)||r[0].toLowerCase().startsWith(q)));
+  $('cT').innerHTML='<tr><th>Alias</th><th>Command</th><th>Group</th><th>What it does</th></tr>'+rows.map(r=>`<tr><td class="k">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td style="font-family:var(--body)">${r[3]}</td></tr>`).join('');
+  $('cn').textContent=rows.length+' of '+C.length+' commands'};
+ $('cq').addEventListener('input',run);$('cg').addEventListener('change',run);run()});
+
+/* ============ 12 quiz ============ */
+init('quiz',()=>{
+ const Q=[
+ ['To move 40 units right and 30 units up from the last point, you type',['40,30','@40,30','@40<30','40<30'],1,'The @ makes the point relative to the last point, and a comma separates dx and dy.'],
+ ['@50<45 means',['50 units at 45° counter-clockwise from the X axis','50 units at 45° clockwise','Absolute point at x = 50, y = 45','A circle of radius 50'],0,'Polar entry is distance < angle, and angles are measured counter-clockwise from +X.'],
+ ['Which function key toggles ORTHO?',['F3','F7','F8','F12'],2,'F8 is ortho, F3 is object snap, F7 is grid and F12 is dynamic input.'],
+ ['Which object snap picks the middle of a line?',['Endpoint','Midpoint','Nearest','Quadrant'],1,'Midpoint locks to the halfway point of lines and arcs.'],
+ ['A locked layer is',['hidden and not regenerated','hidden but still regenerated','visible but cannot be edited','deleted when purged'],2,'Lock keeps objects visible (faded) but safe from editing. Off hides, and Freeze hides and skips regeneration.'],
+ ['For a non-annotative drawing plotted at 1:100, set DIMSCALE to',['1','0.01','10','100'],3,'DIMSCALE is the plot scale factor, so 2.5 mm text on paper becomes 250 units in the model.'],
+ ['2.5 mm text on paper at 1:50 needs a model text height of',['2.5','25','125','250'],2,'2.5 × 50 = 125 model units.'],
+ ['Which command makes a parallel copy at a set distance?',['MIRROR','OFFSET','ARRAY','STRETCH'],1,'OFFSET creates a parallel copy, which is how a wall thickness is drawn in one step.'],
+ ['FILLET with radius 0 does what to two lines?',['Deletes them','Makes them parallel','Joins them in a sharp corner','Rounds them with 1 unit'],2,'A zero radius trims or extends the lines to meet exactly at a corner.'],
+ ['Which command writes a block out as a separate .dwg file?',['BLOCK','INSERT','WBLOCK','XREF'],2,'WBLOCK saves objects or a block as an independent drawing file that other drawings can insert.'],
+ ['A viewport at 1:100 equals which zoom?',['ZOOM 100','ZOOM 1/100XP','ZOOM 0.1','ZOOM E'],1,'1/100XP sets the scale relative to paper space, which is a 1:100 viewport.'],
+ ['A polar array of 8 items over 360° places the items how far apart?',['30°','36°','45°','60°'],2,'For a full 360° the angle between items is 360 ÷ 8 = 45°.']];
+ let done=0,right=0;const upd=()=>{$('qs').textContent=`Score: ${right} of ${done} answered (${Q.length} questions)`};
+ $('qz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}<div class="ex" hidden></div></div>`).join('');
+ $('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.q');if(box.dataset.done)return;box.dataset.done=1;const q=Q[+box.dataset.i],j=+b.dataset.j;done++;if(j===q[2])right++;
+  box.querySelectorAll('button').forEach((x,k)=>{if(k===q[2])x.classList.add('ok');else if(k===j)x.classList.add('no')});const ex=box.querySelector('.ex');ex.hidden=false;ex.textContent=(j===q[2]?'Correct. ':'Not quite. ')+q[3];upd()});
+ upd()});
+
+/* ============ navigation and theme ============ */
+const secs=[...document.querySelectorAll('main section')],links=[...document.querySelectorAll('nav a')];
+const show=()=>{const id=secs.some(s=>'#'+s.id===location.hash)?location.hash.slice(1):secs[0].id;secs.forEach(s=>s.classList.toggle('on',s.id===id));links.forEach(a=>{if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)};
+addEventListener('hashchange',show);show();
+$('tg').addEventListener('click',()=>{const d=document.documentElement,cur=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.setAttribute('data-theme',cur==='dark'?'light':'dark')});
+/* typed command line in the header */
+const lines=['Command: LINE  Specify first point: 0,0','Command: OFFSET  Specify offset distance: 230','Command: DIMLINEAR  Specify extension line origin:','Command: HATCH  Pick internal point:','Command: PLOT  Layout1, A3, 1:100, PDF'];
+let li=0,ci_=0,dir=1;const el=$('typed');
+if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>{const L=lines[li];ci_+=dir;if(ci_>=L.length+14){dir=-3}if(ci_<=0){dir=1;li=(li+1)%lines.length;ci_=0}el.textContent=L.slice(0,Math.max(0,Math.min(ci_,L.length)))},55)}
+else if(el)el.textContent=lines[0];
+})();
+</script>
+
+</html>
